@@ -1,0 +1,27 @@
+import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { PageHeader, RequestState } from '../../../components/admin/AdminUI';
+import { inventoryApi } from '../../../services/inventory';
+import InventoryModal from './InventoryModal';
+import { useLegacyInventory } from './InventoryPlatform';
+import { documentForms } from './inventoryFormData';
+import { useInventoryQuery } from './inventoryHooks';
+
+export default function InventoryEntry({ kind }) {
+    const legacy = useLegacyInventory();
+    const [params] = useSearchParams();
+    const warehouseId = Number(params.get('warehouseId')) || undefined;
+    const warehouses = useInventoryQuery(inventoryApi.getWarehouses, 'warehouses');
+    const [saved, setSaved] = useState(null);
+    return <section className="admin-page">
+        <PageHeader title={documentForms[kind].title} actions={<Link className="btn btn-outline-secondary" to={legacy ? "/inventory-receipts" : "/inventory/documents"}>Xem chứng từ</Link>} />
+        <RequestState {...warehouses} />
+        {saved && <div className="alert alert-success d-flex align-items-center flex-wrap gap-3" role="status">
+            <span>Đã lưu phiếu. {saved.documentNo || saved.receiptCode || saved.issueCode || saved.transferCode}</span>
+            {saved.documentNo && saved.id && <Link to={`/inventory/documents/${saved.id}`}>Xem chi tiết</Link>}
+            <button className="btn btn-outline-primary btn-sm ms-auto" type="button" onClick={() => setSaved(null)}>Tạo phiếu mới</button>
+        </div>}
+        {warehouses.data && !saved && <InventoryModal key={warehouseId} kind={kind} warehouses={warehouses.data}
+            warehouseId={warehouseId} inline onSaved={(result) => setSaved(result ?? {})} />}
+    </section>;
+}

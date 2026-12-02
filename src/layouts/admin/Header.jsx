@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import ActivityLogModal from '../../components/admin/ActivityLogModal';
 import { getAuthInfo } from '../../utils/getAuthInfo';
 import { STOREFRONT_URL } from '../../constants/site';
@@ -26,15 +26,16 @@ export default function Header({ title, onOpenMenu }) {
                         className="kido-icon-button kido-menu-toggle"
                         aria-label="Mở menu quản trị"
                         aria-haspopup="dialog"
+                        aria-controls="admin-mobile-menu"
                         onClick={onOpenMenu}
                     >
                         <i className="bi bi-list" aria-hidden="true" />
                     </button>
-                    <nav className="kido-breadcrumb" aria-label="Đường dẫn">
+                    <div className="kido-breadcrumb">
                         <span>Quản trị</span>
                         <i className="bi bi-chevron-right" aria-hidden="true" />
                         <span aria-current="page">{title}</span>
-                    </nav>
+                    </div>
                 </div>
                 <div className="kido-topbar-actions">
                     <button

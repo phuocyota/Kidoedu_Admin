@@ -5,8 +5,10 @@ import api from "../utils/axiosClient";
 // =======================
 
 // GET ALL
+export const requestWarehouses = (signal) => api.get("/warehouses", { signal });
+
 export const getWarehouses = async (signal) => {
-    const res = await api.get("/warehouses", { signal });
+    const res = await requestWarehouses(signal);
     return res.data;
 };
 

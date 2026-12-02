@@ -5,7 +5,7 @@ import { STOREFRONT_URL } from '../../constants/site';
 
 export default function Sidebar({ onClose }) {
     return (
-        <aside className="kido-sidebar">
+        <aside className="kido-sidebar" aria-label="KidoEdu quản trị">
             <div className="kido-sidebar-header">
                 <Link to="/dashboard" className="kido-brand" onClick={onClose}>
                     <span className="kido-brand-mark"><img src={Logo} alt="" /></span>

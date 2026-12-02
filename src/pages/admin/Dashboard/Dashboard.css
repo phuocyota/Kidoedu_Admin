@@ -16,7 +16,7 @@
     padding: clamp(20px, 3vw, 35px);
     border-radius: 17px;
     color: #fff;
-    background: linear-gradient(112deg, #4728a8 1%, #5938c3 57%, #6946d6);
+    background: linear-gradient(112deg, #163348 1%, #145b59 62%, #107c6f);
 }
 
 .kido-dashboard-intro::before, .kido-dashboard-intro::after {
@@ -35,7 +35,7 @@
 .kido-dashboard-intro::before { top: -99px; background: rgb(255 255 255 / 7%); }
 .kido-dashboard-intro::after { right: -5%; top: -55px; background: rgb(255 255 255 / 5%); }
 .kido-dashboard-intro h1 { margin: 0 0 10px; font-size: clamp(1.55rem, 2.45vw, 2.15rem); font-weight: 750; letter-spacing: -.035em; }
-.kido-dashboard-intro p { display: flex; gap: 8px; align-items: center; margin: 0; color: #eee8ff; font-size: .89rem; }
+.kido-dashboard-intro p { display: flex; gap: 8px; align-items: center; margin: 0; color: #d5eeeb; font-size: .89rem; }
 
 .kido-dashboard-cta {
     display: inline-flex;
@@ -45,13 +45,13 @@
     padding: 11px 13px;
     border-radius: 9px;
     background: #fff;
-    color: #4c31a8;
+    color: #116b60;
     font-size: .83rem;
     font-weight: 700;
     text-decoration: none;
 }
 
-.kido-dashboard-cta:hover { color: #36217f; background: #f0ebff; }
+.kido-dashboard-cta:hover { color: #0a4e46; background: #e4f5f1; }
 .kido-dashboard-cta i:last-child { margin-left: 5px; }
 .kido-dashboard-intro .kido-dashboard-cta:focus-visible { outline-color: white; }
 .kido-dashboard-section, .kido-dashboard-charts { margin-top: 23px; }

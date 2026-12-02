@@ -7,3 +7,4 @@ dist.old
 *.local
 *.md
 .DS_Store
+.ai/

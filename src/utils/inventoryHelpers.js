@@ -11,16 +11,28 @@ export const createIdempotencyKey = () => {
 
 export const idempotencyHeaders = (key) => ({ 'Idempotency-Key': key });
 
-export const parseInventoryError = (error, items = [], fallback = 'Có lỗi xảy ra') => {
-    const data = error.response?.data || {};
-    if (error.response?.status === 403) return 'Không có quyền';
-    if (data.code === 'INVENTORY_PENDING') return 'Thao tác kho đang được xử lý, vui lòng tải lại sau ít phút';
-    if (data.code === 'INVENTORY_PLATFORM_ERROR') return 'Hệ thống kho đang lỗi, thử lại sau';
-    const message = Array.isArray(data.message) ? data.message.join('. ') : data.message || fallback;
-    if (data.code !== 'INSUFFICIENT_STOCK' || !Array.isArray(data.lines)) return message;
-    return [message, ...data.lines.map((line) => {
+const errorLabels = {
+    INVENTORY_PLATFORM_DISABLED: 'Nghiệp vụ này cần bật Inventory Platform.',
+    INVENTORY_PENDING: 'Chứng từ đang được ghi sổ. Vui lòng chờ rồi thử lại cùng biểu mẫu.',
+    INVENTORY_PLATFORM_ERROR: 'Hệ thống kho tạm thời gặp lỗi. Vui lòng thử lại.',
+    STOCKTAKE_IN_PROGRESS: 'Kho đang kiểm kê và đã khóa xuất nhập. Vui lòng thử lại sau khi phiếu kiểm kê kết thúc.',
+    BATCH_NOT_AVAILABLE: 'Lô không còn khả dụng. Hãy kiểm tra trạng thái lô hoặc chọn lô khác.',
+    BATCH_EXPIRED: 'Lô đã hết hạn. Hãy chọn lô khác.',
+    IDEMPOTENCY_KEY_REUSED: 'Yêu cầu này đã được dùng cho nội dung khác. Hãy kiểm tra chứng từ trước khi mở phiếu mới.',
+};
+
+export const parseInventoryError = (error, items = [], fallback = 'Có lỗi xảy ra', warehouses = []) => {
+    const { status, data = {} } = error.response ?? {};
+    if (status === 403) return 'Không có quyền thực hiện thao tác này.';
+    if (errorLabels[data.code]) return errorLabels[data.code];
+    if (status === 503) return 'Hệ thống kho tạm thời chưa sẵn sàng. Vui lòng thử lại.';
+    const message = Array.isArray(data.message) ? data.message.join('. ')
+        : data.message || (data.code?.startsWith('STOCKTAKE_') ? 'Phiếu kiểm kê không ở trạng thái phù hợp. Hãy tải lại phiếu.' : fallback);
+    const lines = data.details?.lines ?? data.lines;
+    if (data.code !== 'INSUFFICIENT_STOCK' || !Array.isArray(lines)) return message;
+    return [message, ...lines.map((line) => {
         const item = items.find((row) => Number(row.variantId) === Number(line.variantId));
-        const name = item?.variantName || `Biến thể #${line.variantId}`;
-        return `${name} · Kho #${line.warehouseId}: yêu cầu ${line.requested}, khả dụng ${line.available}`;
+        const warehouse = warehouses.find((row) => Number(row.warehouseId) === Number(line.warehouseId));
+        return `${item?.variantName || (line.variantId == null ? 'Biến thể chưa xác định' : `Biến thể #${line.variantId}`)} · ${warehouse?.warehouseName || (line.warehouseId == null ? 'Kho chưa xác định' : `Kho #${line.warehouseId}`)}: Thiếu ${Math.max(0, Number(line.requested) - Number(line.available))} (còn ${line.available}, yêu cầu ${line.requested})`;
     })].join('\n');
 };

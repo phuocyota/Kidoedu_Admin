@@ -1,23 +1,31 @@
 .kido-admin {
-    --kido-bg: #f6f7fb;
-    --kido-text: #1d2140;
-    --kido-muted: #5f667e;
-    --kido-line: #e4e7f1;
-    --kido-primary: #5a43d2;
-    --kido-sidebar: #171930;
-    --kido-sidebar-text: #bac0d7;
-    --kido-sidebar-width: 232px;
+    --kido-bg: #f3f6f8;
+    --kido-text: #16283a;
+    --kido-muted: #566778;
+    --kido-line: #dce5eb;
+    --kido-primary: #116b60;
+    --kido-sidebar: #122434;
+    --kido-sidebar-text: #c2d0dd;
+    --kido-sidebar-width: 236px;
+    --kido-font: "Inter", system-ui, sans-serif;
+    --bs-body-font-family: var(--kido-font);
+    --bs-body-color: var(--kido-text);
+    --bs-secondary-color: var(--kido-muted);
+    --bs-border-color: var(--kido-line);
+    --bs-primary-rgb: 17, 107, 96;
+    --bs-link-color-rgb: 17, 107, 96;
+    --bs-link-hover-color-rgb: 10, 78, 70;
     color: var(--kido-text);
     background: var(--kido-bg);
     display: grid;
     grid-template-columns: var(--kido-sidebar-width) minmax(0, 1fr);
     min-height: 100vh;
-    font-family: "Inter", system-ui, sans-serif;
+    font-family: var(--kido-font);
     line-height: 1.5;
 }
 
 .kido-admin :is(a, button, select):focus-visible {
-    outline: 2px solid #8269f9;
+    outline: 2px solid #238879;
     outline-offset: 3px;
 }
 
@@ -57,7 +65,7 @@
 .kido-brand:hover { color: white; }
 .kido-brand strong, .kido-brand small { display: block; }
 .kido-brand strong { font-size: 1.04rem; letter-spacing: -.02em; }
-.kido-brand small { color: #b8beda; font-size: .75rem; }
+.kido-brand small { color: #b1c3d3; font-size: .75rem; }
 
 .kido-brand-mark {
     display: grid;
@@ -75,7 +83,7 @@
     overflow: auto;
     flex: 1;
     scrollbar-width: thin;
-    scrollbar-color: #414462 transparent;
+    scrollbar-color: #41586c transparent;
     padding: 5px 3px 10px;
 }
 
@@ -83,7 +91,7 @@
 .kido-nav-group p {
     margin: 0 0 6px;
     padding-left: 11px;
-    color: #a1a7c1;
+    color: #97adbf;
     font-size: .69rem;
     font-weight: 700;
     letter-spacing: .09em;
@@ -108,16 +116,16 @@
 }
 
 .kido-nav-link i, .kido-sidebar-footer i { flex: none; font-size: 1rem; }
-.kido-nav-link:hover, .kido-sidebar-footer a:hover { background: #282b48; color: #fff; }
+.kido-nav-link:hover, .kido-sidebar-footer a:hover { background: #223b4e; color: #fff; }
 .kido-nav-link[aria-current] {
     color: #fff;
-    background: #373063;
-    border-color: #504580;
-    box-shadow: inset 3px 0 #a18aff;
+    background: #1d494b;
+    border-color: #346766;
+    box-shadow: inset 3px 0 #81d7c4;
 }
-.kido-nav-link[aria-current] i { color: #c6b8ff; }
+.kido-nav-link[aria-current] i { color: #a4e8da; }
 
-.kido-sidebar-footer { padding: 10px 3px 14px; border-top: 1px solid #353851; }
+.kido-sidebar-footer { padding: 10px 3px 14px; border-top: 1px solid #304759; }
 .kido-sidebar-footer i:last-child { margin-left: auto; font-size: .75rem; }
 .kido-workspace, .kido-content { min-width: 0; }
 
@@ -142,7 +150,7 @@
 }
 
 .kido-breadcrumb { font-size: .86rem; color: var(--kido-muted); }
-.kido-breadcrumb i { font-size: .68rem; color: #747c94; }
+.kido-breadcrumb i { font-size: .68rem; color: #627588; }
 .kido-breadcrumb [aria-current] { font-weight: 680; color: var(--kido-text); }
 .kido-topbar-actions { gap: 9px; flex: none; }
 
@@ -160,15 +168,15 @@
 .kido-icon-button { width: 40px; font-size: 1.05rem; }
 .kido-account { gap: 8px; padding: 4px 9px 4px 5px; font-size: .82rem; font-weight: 650; }
 .kido-account i { font-size: .7rem; }
-.kido-icon-button:hover, .kido-account:hover { background: #f3f0ff; }
+.kido-icon-button:hover, .kido-account:hover { background: #eaf5f2; }
 .kido-avatar {
     display: grid;
     place-items: center;
     width: 29px;
     height: 29px;
     border-radius: 7px;
-    background: #ede8ff;
-    color: #4e35c0;
+    background: #dcefe9;
+    color: #155d53;
 }
 
 .kido-account-menu { min-width: 188px; max-width: 270px; border-color: var(--kido-line); }
@@ -198,7 +206,7 @@
     border-radius: 14px;
     padding: 22px;
 }
-.kido-admin-dialog::backdrop { background: rgb(17 19 43 / 58%); }
+.kido-admin-dialog::backdrop { background: rgb(17 30 43 / 58%); }
 .kido-menu-toggle, .kido-mobile-nav { display: none; }
 
 @media (max-width: 991.98px) {
@@ -216,10 +224,11 @@
         height: 100%;
         max-height: none;
         max-width: none;
+        overscroll-behavior: contain;
     }
-    .kido-mobile-nav::backdrop { background: rgb(17 19 43 / 58%); }
-    .kido-menu-close { background: #282b48; color: white; border-color: #44476a; }
-    .kido-menu-close:hover { background: #393c5c; }
+    .kido-mobile-nav::backdrop { background: rgb(17 30 43 / 58%); }
+    .kido-menu-close { background: #223b4e; color: white; border-color: #40596e; }
+    .kido-menu-close:hover { background: #2d4b60; }
     .kido-nav-link { min-height: 44px; }
 }
 

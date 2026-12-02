@@ -4,10 +4,10 @@ import { useDebounce } from "../../../hooks/useDebounce";
 import { useSearchParams } from "react-router-dom";
 import "./css/InventoryProduct.css";
 import { getInventoryStock, inventoryApi } from "../../../services/inventory";
+import { formatDateTime } from "./inventoryFormData";
 
 const PLACEHOLDER_IMG = "https://placehold.co/120x120?text=No+Image";
 const movementLabels = { IMPORT: "Nhập kho", EXPORT: "Xuất kho", TRANSFER: "Chuyển kho", ADJUSTMENT: "Điều chỉnh", TRANSFER_OUT: "Chuyển đi", TRANSFER_IN: "Nhận chuyển", RETURN: "Hoàn trả", OPENING: "Tồn đầu kỳ" };
-const movementDate = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
 
 export default function ProductManagement() {
 
@@ -116,7 +116,7 @@ export default function ProductManagement() {
 
     return (
 
-        <div className="container-fluid mt-3">
+        <div className="pt-1">
 
             <div className="card shadow-sm">
 
@@ -140,7 +140,8 @@ export default function ProductManagement() {
 
                                 <input
                                     className="form-control"
-                                    placeholder="Tìm sản phẩm..."
+                                    placeholder="Tìm sản phẩm…"
+                                    aria-label="Tìm sản phẩm trong kho"
                                     value={q}
                                     onChange={(e) => {
                                         setQ(e.target.value);
@@ -402,12 +403,14 @@ export default function ProductManagement() {
                                     : history === null ? <p role="status">Đang tải lịch sử…</p>
                                         : history.length === 0 ? <p className="text-muted">Chưa có biến động tồn kho.</p>
                                             : <div className="table-responsive"><table className="table table-bordered">
-                                                <thead><tr><th>Thời gian</th>{!warehouseId && <th>Kho</th>}<th>Loại</th><th>Số lượng</th><th>Tồn trước</th><th>Tồn sau</th></tr></thead>
+                                                <thead><tr><th>Thời gian</th>{!warehouseId && <th>Kho</th>}<th>Loại</th><th>Số lô</th><th>Chứng từ</th><th>Số lượng</th><th>Tồn trước</th><th>Tồn sau</th></tr></thead>
                                                 <tbody>{history.map((movement) => (
                                                     <tr key={movement.transactionId}>
-                                                        <td className="text-nowrap">{movementDate.format(new Date(movement.createdAt))}</td>
+                                                        <td className="text-nowrap">{formatDateTime(movement.createdAt)}</td>
                                                         {!warehouseId && <td>#{movement.warehouseId}</td>}
                                                         <td>{movementLabels[movement.transactionType] || movement.transactionType}</td>
+                                                        <td>{movement.batchNumber ?? "—"}</td>
+                                                        <td>{movement.referenceNo ?? "—"}</td>
                                                         <td>{movement.quantity > 0 ? "+" : ""}{movement.quantity}</td>
                                                         <td>{movement.stockBefore}</td><td>{movement.stockAfter}</td>
                                                     </tr>

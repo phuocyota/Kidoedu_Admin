@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import api from "../../../utils/axiosClient";
+import { inventoryApi } from "../../../services/inventory";
 
 export default function SupplierCreateModal({ show, onClose, onSaved }) {
     const [saving, setSaving] = useState(false);
@@ -27,7 +27,7 @@ export default function SupplierCreateModal({ show, onClose, onSaved }) {
         try {
             const payload = Object.fromEntries(Object.entries(form).map(([key, value]) => [key, value.trim()])
                 .filter(([, value]) => value !== ""));
-            const { data } = await api.post("/suppliers", payload);
+            const { data } = await inventoryApi.createSupplier(payload);
             onSaved?.(data);
             setForm({ supplierName: "", phone: "", email: "", address: "", note: "" });
             onClose();

@@ -147,10 +147,14 @@ export default function SystemSettingsDashboard() {
             createTheme({
                 palette: {
                     mode: darkMode ? "dark" : "light",
-                    primary: { main: "#1976d2" },
-                    background: { default: darkMode ? "#0f1720" : "#f4f6fb" },
+                    primary: { main: darkMode ? "#81d7c4" : "#116b60" },
+                    background: { default: darkMode ? "#122434" : "#f3f6f8" },
                 },
+                typography: { fontFamily: "Inter, system-ui, sans-serif" },
+                shape: { borderRadius: 10 },
                 components: {
+                    MuiButton: { styleOverrides: { root: { textTransform: "none", fontWeight: 650 } } },
+                    MuiTableCell: { styleOverrides: { head: { fontWeight: 700 } } },
                     MuiPaper: {
                         styleOverrides: {
                             root: { borderRadius: 12 },

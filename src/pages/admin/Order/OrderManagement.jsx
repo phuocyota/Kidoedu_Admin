@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import api from "../../../utils/axiosClient";
+import { buildOrderCode } from "../../../utils/orderCode";
 import { parseInventoryError } from "../../../utils/inventoryHelpers";
 import OrderDetailModal from "./OrderDetailModal";
 import ExportSlipModal from "./ExportSlipModal";
@@ -18,9 +19,6 @@ const formatCurrency = (v) =>
 
 const formatDate = (v) =>
     v ? new Date(v).toLocaleString("vi-VN") : "";
-
-const buildOrderCode = (id) =>
-    `DH${String(id).padStart(4, "0")}`;
 
 const getCustomerName = (o) =>
     o.user?.fullName || o.user?.username || "Khách lẻ";

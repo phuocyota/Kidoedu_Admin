@@ -51,7 +51,3 @@
         background-position: 200px 0
     }
 }
-
-.table tbody tr:nth-child(even) {
-    background: #fafafa;
-}

@@ -1,5 +1,7 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { hasPermission } from '../../utils/permission';
+import { inventoryNavigation, inventoryPermissions } from '../../constants/inventoryNavigation';
+import { useLegacyInventory } from '../../pages/admin/Inventory/InventoryPlatform';
 
 const sections = [
     {
@@ -14,8 +16,7 @@ const sections = [
         items: [
             { path: 'orders', icon: 'receipt', label: 'Đơn hàng', permission: 'order.read' },
             { path: 'products', icon: 'boxes', label: 'Sản phẩm', permission: 'product.read' },
-            { path: 'ware-house', icon: 'box-seam', label: 'Kho hàng', permission: 'inventory.read',
-                related: ['/inventory', '/inventory-receipts'] },
+            { path: 'inventory', icon: 'box-seam', label: 'Kho', permission: 'inventory.read', group: true },
             { path: 'payments', icon: 'credit-card', label: 'Thanh toán', permission: 'shipping.payment.read' },
             { path: 'shipping', icon: 'truck', label: 'Vận chuyển', permission: 'shipping.payment.read' },
         ],
@@ -37,6 +38,24 @@ const sections = [
     },
 ];
 
+function InventoryMenu({ currentPath, onNavigate }) {
+    const legacy = useLegacyInventory();
+    const active = currentPath === '/ware-house' || currentPath === '/inventory-receipts'
+        || currentPath === '/inventory' || currentPath.startsWith('/inventory/');
+    return <details className="kido-nav-details" key={active} open={active}>
+        <summary className="kido-nav-link">
+            <i className="bi bi-box-seam" aria-hidden="true" /><span>Kho</span>
+            <i className="bi bi-chevron-down kido-nav-chevron" aria-hidden="true" />
+        </summary>
+        <ul className="kido-nav-submenu">
+            {inventoryNavigation.filter(({ permissions, platform }) => (!platform || !legacy) && hasPermission(permissions ?? inventoryPermissions.read))
+                .map(({ path, label, exact }) => <li key={path}>
+                    <NavLink end={exact} to={path} onClick={onNavigate} className="kido-nav-link">{label}</NavLink>
+                </li>)}
+        </ul>
+    </details>;
+}
+
 export default function SidebarMenu({ onNavigate }) {
     const { pathname } = useLocation();
     const currentPath = pathname.replace(/\/+$/, '');
@@ -51,13 +70,13 @@ export default function SidebarMenu({ onNavigate }) {
                     <div className="kido-nav-group" key={label}>
                         <p>{label}</p>
                         <ul>
-                            {visibleItems.map(({ path, label: name, icon, related = [] }) => {
+                            {visibleItems.map(({ path, label: name, icon, group }) => {
                                 const to = `/${path}`;
-                                const active = currentPath === to || related.includes(currentPath);
+                                if (group) return <li key={path}><InventoryMenu currentPath={currentPath} onNavigate={onNavigate} /></li>;
                                 return (
                                     <li key={path}>
                                         <Link to={to} onClick={onNavigate} className="kido-nav-link"
-                                            aria-current={active ? (currentPath === to ? 'page' : 'location') : undefined}>
+                                            aria-current={currentPath === to ? 'page' : undefined}>
                                             <i className={`bi bi-${icon}`} aria-hidden="true" />
                                             <span>{name}</span>
                                         </Link>

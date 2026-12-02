@@ -1,15 +1,36 @@
+import { requestWarehouses } from './warehouse';
 import client from '../utils/axiosClient';
 import { idempotencyHeaders } from '../utils/inventoryHelpers';
 
-const resource = (type) => type === 'transfer' ? '/inventory-transfers' : type === 'issue' ? '/inventory-issues' : '/inventory-receipts';
+const resources = {
+    receipt: '/inventory-receipts', issue: '/inventory-issues',
+    transfer: '/inventory-transfers', adjustment: '/inventory-adjustments',
+};
+const post = (path, payload, key) => client.post(path, payload, { headers: idempotencyHeaders(key) });
 
 export const inventoryApi = {
-    list: (type, params, signal) => client.get(resource(type), { params, signal }),
-    detail: (type, id, signal) => client.get(`${resource(type)}/${id}`, { signal }),
-    create: (type, payload, key) => client.post(resource(type), payload, { headers: idempotencyHeaders(key) }),
+    list: (type, params, signal) => client.get(resources[type], { params, signal }),
+    detail: (type, id, signal) => client.get(`${resources[type]}/${id}`, { signal }),
+    create: (type, payload, key) => post(resources[type], payload, key),
+    createSupplier: (payload) => client.post('/suppliers', payload),
     getSuppliers: (signal) => client.get('/suppliers', { signal }),
     getProducts: (q) => client.get('/products/admin-inventory-receipt', { params: { q, limit: 30 } }),
-    getWarehouses: (signal) => client.get('/warehouses', { signal }),
+    getWarehouses: requestWarehouses,
+    batches: (variantId, signal) => client.get(`/inventory-batches/variant/${variantId}`, { signal }),
+    documents: (params, signal) => client.get('/inventory-documents', { params, signal }),
+    document: (id, signal) => client.get(`/inventory-documents/${encodeURIComponent(id)}`, { signal }),
+    reverse: (id, payload, key) => post(`/inventory-documents/${encodeURIComponent(id)}/reverse`, payload, key),
+    stocktakes: (params, signal) => client.get('/stocktakes', { params, signal }),
+    stocktake: (id, signal) => client.get(`/stocktakes/${encodeURIComponent(id)}`, { signal }),
+    createStocktake: (payload, key) => post('/stocktakes', payload, key),
+    stocktakeAction: (id, action, payload, key) => {
+        const path = `/stocktakes/${encodeURIComponent(id)}/${action}`;
+        return key ? post(path, payload, key) : client.post(path, payload);
+    },
+    searchBatches: (q, signal) => client.get('/inventory-batches/search', { params: { q }, signal }),
+    batchTrace: (id, signal) => client.get(`/inventory-batches/${encodeURIComponent(id)}/trace`, { signal }),
+    setBatchStatus: (id, payload, key) => client.patch(`/inventory-batches/${encodeURIComponent(id)}/status`, payload, { headers: idempotencyHeaders(key) }),
+    orderTrace: (id, signal) => client.get(`/orders/${encodeURIComponent(id)}/trace`, { signal }),
     history: (variantId, warehouseId, signal) => client.get('/inventory-transactions', { params: { variantId, warehouseId }, signal }),
 };
 

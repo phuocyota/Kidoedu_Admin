@@ -1,45 +1,19 @@
-
-import InventoryReceipts from "./InventoryReceipts";
-import InventoryProduct from "./InventoryProduct";
+import { useState } from 'react';
+import { PageHeader } from '../../../components/admin/AdminUI';
+import InventoryReceipts from './InventoryReceipts';
+import InventoryProduct from './InventoryProduct';
 import './css/InventoryManager.css';
-import { useState } from "react";
-
 
 export default function InventoryManager() {
-
-    const [activeTab, setActiveTab] = useState('promotion');
-    return (
-        <div >
-            {/* Tabs */}
-            <ul className="nav nav-tabs mb-3">
-                <li className="nav-item">
-                    <button
-                        className={`nav-link ${activeTab === 'promotion' ? 'active' : ''}`}
-                        onClick={() => setActiveTab('promotion')}
-                    >
-                        Phiếu kho
-                    </button>
-                </li>
-
-                <li className="nav-item">
-                    <button
-                        className={`nav-link ${activeTab === 'banner' ? 'active' : ''}`}
-                        onClick={() => setActiveTab('banner')}
-                    >
-                        Sản phẩm trong kho
-                    </button>
-                </li>
-            </ul>
-
-            {/* Content */}
-            {activeTab === 'promotion' && (
-                <InventoryReceipts />
-            )}
-
-            {activeTab === 'banner' && (
-                <InventoryProduct />
+    const [tab, setTab] = useState('stock');
+    return <section className="admin-page">
+        <PageHeader title="Tồn kho" />
+        <div className="nav nav-pills gap-2 mb-3" aria-label="Nội dung tồn kho">
+            {[['stock', 'Sản phẩm trong kho'], ['legacy', 'Phiếu nhập / xuất']].map(([id, label]) =>
+                <button key={id} type="button" className={`nav-link ${tab === id ? 'active' : ''}`} aria-pressed={tab === id}
+                    onClick={() => setTab(id)}>{label}</button>
             )}
         </div>
-
-    );
+        {tab === 'stock' ? <InventoryProduct /> : <InventoryReceipts />}
+    </section>;
 }

@@ -5,6 +5,7 @@ import 'bootstrap-icons/font/bootstrap-icons.css';
 import Header from './Header';
 import Sidebar from './Sidebar';
 import './AdminLayout.css';
+import './AdminTheme.css';
 
 export default function Layout({ title }) {
     const mobileNav = useRef(null);
@@ -32,11 +33,13 @@ export default function Layout({ title }) {
 
     return (
         <div className="kido-admin">
+            <a className="visually-hidden-focusable kido-skip-link" href="#admin-content">Đến nội dung chính</a>
             <Snackbar open={forbidden} autoHideDuration={4000} onClose={() => setForbidden(false)}
                 message="Không có quyền" anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} />
             <div className="kido-desktop-nav"><Sidebar /></div>
             <dialog
                 className="kido-mobile-nav"
+                id="admin-mobile-menu"
                 ref={mobileNav}
                 aria-label="Menu quản trị"
                 onClick={(event) => {

@@ -1,3 +1,4 @@
+import { buildOrderCode } from "../../../utils/orderCode";
 export default function OrderDetailModal({ show, onClose, order }) {
     if (!show || !order) return null;
     const business = order.user?.business;
@@ -9,7 +10,7 @@ export default function OrderDetailModal({ show, onClose, order }) {
 
                     <div className="modal-header">
                         <h5 className="modal-title" id="order-detail-title">
-                            Chi tiết đơn hàng {`DH${String(order.orderId).padStart(4, "0")}`}
+                            Chi tiết đơn hàng {buildOrderCode(order.orderId)}
                         </h5>
                         <button className="btn-close" aria-label="Đóng chi tiết đơn" onClick={onClose}></button>
                     </div>
