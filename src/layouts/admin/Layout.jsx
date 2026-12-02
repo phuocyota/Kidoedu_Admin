@@ -58,7 +58,6 @@ export default function Layout({ title }) {
 
     return (
         <div className={`kido-admin${collapsed ? ' kido-admin--collapsed' : ''}`}>
-            <a className="visually-hidden-focusable kido-skip-link" href="#admin-content">Đến nội dung chính</a>
             <Snackbar open={forbidden} autoHideDuration={4000} onClose={() => setForbidden(false)}
                 message="Không có quyền" anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} />
             <div className="kido-desktop-nav"><Sidebar collapsed={collapsed} onCollapse={toggleSidebar} /></div>
