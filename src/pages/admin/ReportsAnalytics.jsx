@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { businessDate, businessTimeZone, formatMoney, formatNumber, useDashboardData } from './Dashboard/dashboardData';
+import CashFlowReport from './Finance/CashFlowReport';
 
 const statusLabels = { Pending: 'Chờ xác nhận', Confirmed: 'Đã xác nhận', Shipping: 'Đang giao',
     Shipped: 'Đã giao', Completed: 'Hoàn tất', Cancelled: 'Đã hủy' };
@@ -35,12 +36,28 @@ function Report({ title, path, labels, toRow, control }) {
     );
 }
 
+const VIEWS = [
+    { key: 'cashflow', label: 'Thu chi' },
+    { key: 'business', label: 'Kinh doanh' },
+];
+
 export default function ReportsAnalytics() {
     const [year, setYear] = useState(currentYear);
+    const [view, setView] = useState('cashflow');
     return (
         <div className="container-fluid p-3 p-lg-4">
-            <h1 className="h4 mb-3">Báo cáo kinh doanh</h1>
-            <div className="row g-3">
+            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <h1 className="h4 mb-0">Báo cáo</h1>
+                <div className="btn-group" role="group" aria-label="Loại báo cáo">
+                    {VIEWS.map((v) => (
+                        <button key={v.key} type="button" aria-pressed={view === v.key}
+                            className={`btn ${view === v.key ? 'btn-primary' : 'btn-outline-primary'}`} onClick={() => setView(v.key)}>
+                            {v.label}
+                        </button>
+                    ))}
+                </div>
+            </div>
+            {view === 'cashflow' ? <CashFlowReport /> : <div className="row g-3">
                 <div className="col-12 col-xl-6">
                     <Report title="Doanh thu theo tháng" path={`statistics/revenue-by-month?year=${year}`}
                         labels={['Tháng', 'Doanh thu']}
@@ -62,7 +79,7 @@ export default function ReportsAnalytics() {
                     <Report title="Khách hàng chi tiêu nhiều" path="statistics/top-customers" labels={['Khách hàng', 'Tổng chi']}
                         toRow={(row) => [row.user_id, row.username, formatMoney(row.total_spent)]} />
                 </div>
-            </div>
+            </div>}
         </div>
     );
 }
