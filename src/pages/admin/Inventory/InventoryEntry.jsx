@@ -17,7 +17,7 @@ export default function InventoryEntry({ kind }) {
         <PageHeader title={documentForms[kind].title} actions={<Link className="btn btn-outline-secondary" to={legacy ? "/inventory-receipts" : "/inventory/documents"}>Xem chứng từ</Link>} />
         <RequestState {...warehouses} />
         {saved && <div className="alert alert-success d-flex align-items-center flex-wrap gap-3" role="status">
-            <span>Đã lưu phiếu. {saved.documentNo || saved.receiptCode || saved.issueCode || saved.transferCode}</span>
+            <span>Đã lưu phiếu. <strong>{saved.receiptCode || saved.issueCode || saved.transferCode || saved.documentNo}</strong></span>
             {saved.documentNo && saved.id && <Link to={`/inventory/documents/${saved.id}`}>Xem chi tiết</Link>}
             <button className="btn btn-outline-primary btn-sm ms-auto" type="button" onClick={() => setSaved(null)}>Tạo phiếu mới</button>
         </div>}

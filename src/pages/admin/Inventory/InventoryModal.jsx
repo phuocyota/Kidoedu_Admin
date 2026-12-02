@@ -1,9 +1,9 @@
-import { useId, useRef, useState } from 'react';
+import { useCallback, useId, useRef, useState } from 'react';
 import SupplierCreateModal from './SupplierCreateModal';
 import { getInventoryStock, inventoryApi } from '../../../services/inventory';
 import { FormField, RequestState } from '../../../components/admin/AdminUI';
 import { AvailableBatchStock, BatchField, SelectField, VariantPicker, WarehouseField } from './InventoryFields';
-import { adjustmentReasons, documentForms, formatCost, formatQty, issueTypes } from './inventoryFormData';
+import { adjustmentReasons, describeDocument, documentForms, formatCost, formatQty, issueTypes, receiptReasons, referenceTypes } from './inventoryFormData';
 import { useLegacyInventory } from './InventoryPlatform';
 import { useDocumentKey, useInventoryAction, useInventoryQuery } from './inventoryHooks';
 
@@ -27,8 +27,10 @@ export default function InventoryModal({ warehouseId: initialWarehouse, kind, wa
     const [newSupplier, setNewSupplier] = useState(null);
     const [showSupplier, setShowSupplier] = useState(false);
     const [issueType, setIssueType] = useState('ISSUE');
-    const [reasonCode, setReasonCode] = useState('');
-    const [note, setNote] = useState('');
+    const [reasonCode, setReasonCode] = useState(kind === 'receipt' ? 'PURCHASE' : '');
+    const [referenceType, setReferenceType] = useState({ receipt: 'PURCHASE_ORDER', issue: 'ORDER' }[kind] ?? 'OTHER');
+    const [referenceNo, setReferenceNo] = useState('');
+    const [manualNote, setManualNote] = useState(null); // null = diễn giải tự sinh
     const [lines, setLines] = useState(() => [newRow(1)]);
     const nextId = useRef(2);
     const receipt = kind === 'receipt';
@@ -37,6 +39,17 @@ export default function InventoryModal({ warehouseId: initialWarehouse, kind, wa
     const adjustment = kind === 'adjustment';
     const suppliers = useInventoryQuery(inventoryApi.getSuppliers, receipt ? 'suppliers' : null);
     const supplierList = selectedSupplier(Array.isArray(suppliers.data) ? suppliers.data : suppliers.data?.data ?? [], newSupplier);
+    const numbered = receipt || issue || transfer;
+    const loadNumber = useCallback((signal) => inventoryApi.nextNumber(kind, signal), [kind]);
+    const nextNumber = useInventoryQuery(loadNumber, numbered && !legacy ? `next-${kind}` : null);
+    const supplierName = supplierList.find((item) => Number(item.supplierId) === Number(supplierId))?.supplierName;
+    const warehouseName = (id) => warehouses.find((row) => Number(row.warehouseId) === Number(id))?.warehouseName;
+    const autoNote = numbered ? describeDocument(kind, {
+        reasonCode: receipt ? reasonCode : issueType, supplierName, referenceType, referenceNo,
+        fromName: warehouseName(warehouseId), toName: warehouseName(target),
+    }) : '';
+    const note = manualNote ?? autoNote;
+    const setNote = setManualNote;
     const total = lines.reduce((sum, line) => sum + Number(line.quantity) * Number(line.unitCost), 0);
 
     const changeLine = (id, patch) => setLines((current) => current.map((line) => line.id === id ? { ...line, ...patch } : line));
@@ -51,6 +64,10 @@ export default function InventoryModal({ warehouseId: initialWarehouse, kind, wa
         if (!warehouseId) return action.setError('Hãy chọn kho.');
         if (transfer && (!target || Number(target) === Number(warehouseId))) return action.setError('Kho đích phải khác kho nguồn.');
         if (adjustment && !reasonCode) return action.setError('Hãy chọn lý do điều chỉnh.');
+        if (receipt && reasonCode === 'PURCHASE' && !supplierId) return action.setError('Nhập hàng từ nhà cung cấp: hãy chọn nhà cung cấp.');
+        if (receipt && reasonCode === 'CUSTOMER_RETURN' && (referenceType !== 'ORDER' || !referenceNo.trim())) {
+            return action.setError('Nhập hàng khách trả lại: hãy nhập mã đơn hàng tham chiếu (VD: DH0012).');
+        }
         if (lines.some((line) => !line.variantId || !Number.isSafeInteger(Number(line.quantity)) || Number(line.quantity) <= 0)) {
             return action.setError('Hãy chọn biến thể và nhập số lượng nguyên lớn hơn 0 cho từng dòng.');
         }
@@ -65,7 +82,8 @@ export default function InventoryModal({ warehouseId: initialWarehouse, kind, wa
             ...(transfer ? { fromWarehouse: Number(warehouseId), toWarehouse: Number(target) } : { warehouseId: Number(warehouseId) }),
             ...(receipt && supplierId ? { supplierId: Number(supplierId) } : {}),
             ...(issue && !legacy ? { issueType } : {}),
-            ...(adjustment ? { reasonCode } : {}),
+            ...((adjustment || receipt) ? { reasonCode } : {}),
+            ...(numbered && referenceNo.trim() ? { referenceType, referenceNo: referenceNo.trim() } : {}),
             ...(note.trim() ? { note: note.trim() } : {}),
             items: lines.map((line) => ({
                 variantId: Number(line.variantId), quantity: Number(line.quantity),
@@ -86,6 +104,7 @@ export default function InventoryModal({ warehouseId: initialWarehouse, kind, wa
         }, { items: lines.map((line) => ({ variantId: line.variantId, variantName: getVariant(line)?.variantName })), warehouses });
         if (saved) {
             documentKey.renew();
+            nextNumber.retry?.();
             onSaved(result);
         }
     };
@@ -107,6 +126,16 @@ export default function InventoryModal({ warehouseId: initialWarehouse, kind, wa
     ];
 
     const infoFields = <div className="admin-doc-fields">
+        {numbered && <FormField label="Số phiếu">
+            <input className="form-control admin-doc-number" readOnly tabIndex={-1}
+                value={nextNumber.data?.code ?? (legacy || nextNumber.error ? 'Tự sinh khi lưu' : 'Đang lấy số…')} />
+            <small className="text-muted fw-normal">Tự sinh khi lưu, theo ngày và số thứ tự.</small>
+        </FormField>}
+        {receipt && <SelectField label="Lý do nhập" options={receiptReasons} value={reasonCode}
+            onChange={(event) => {
+                setReasonCode(event.target.value);
+                setReferenceType(event.target.value === 'CUSTOMER_RETURN' ? 'ORDER' : 'PURCHASE_ORDER');
+            }} />}
         <WarehouseField label={transfer ? 'Kho nguồn' : 'Kho'} warehouses={warehouses} value={warehouseId}
             onChange={(event) => changeWarehouse(event.target.value)} required />
         {transfer && <WarehouseField label="Kho đích" warehouses={warehouses.filter((row) => Number(row.warehouseId) !== Number(warehouseId))}
@@ -114,9 +143,9 @@ export default function InventoryModal({ warehouseId: initialWarehouse, kind, wa
         {issue && !legacy && <SelectField label="Loại xuất kho" options={issueTypes} value={issueType} onChange={(event) => setIssueType(event.target.value)} />}
         {adjustment && <SelectField label="Lý do điều chỉnh" options={adjustmentReasons} placeholder="Chọn lý do"
             value={reasonCode} onChange={(event) => setReasonCode(event.target.value)} required />}
-        {receipt && <div className="admin-field">
+        {receipt && reasonCode !== 'CUSTOMER_RETURN' && <div className="admin-field">
             <div className="d-flex justify-content-between align-items-center">
-                <label htmlFor={`${titleId}-supplier`}>Nhà cung cấp</label>
+                <label htmlFor={`${titleId}-supplier`}>Nhà cung cấp{reasonCode === 'PURCHASE' && <span className="text-danger"> *</span>}</label>
                 <button type="button" className="btn btn-link btn-sm p-0" onClick={() => setShowSupplier(true)}>
                     <i className="bi bi-plus-lg me-1" aria-hidden="true" />Thêm mới
                 </button>
@@ -127,10 +156,34 @@ export default function InventoryModal({ warehouseId: initialWarehouse, kind, wa
             </select>
             <RequestState loading={suppliers.loading} error={suppliers.error} retry={suppliers.retry} />
         </div>}
-        <FormField label="Ghi chú">
+        {numbered && <div className="admin-field">
+            <label htmlFor={`${titleId}-ref`}>Tham chiếu</label>
+            <div className="input-group">
+                <select className="form-select admin-ref-type" aria-label="Loại tham chiếu" value={referenceType}
+                    disabled={receipt && reasonCode === 'CUSTOMER_RETURN'}
+                    onChange={(event) => setReferenceType(event.target.value)}>
+                    {Object.entries(referenceTypes).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+                </select>
+                <input id={`${titleId}-ref`} className="form-control" value={referenceNo} maxLength={100}
+                    placeholder={referenceType === 'ORDER' ? 'VD: DH0012' : 'Mã chứng từ'}
+                    onChange={(event) => setReferenceNo(event.target.value)} />
+            </div>
+        </div>}
+        {numbered ? <div className="admin-field">
+            <div className="d-flex justify-content-between align-items-center">
+                <label htmlFor={`${titleId}-note`}>Diễn giải</label>
+                {manualNote == null
+                    ? <span className="admin-status admin-status--info">Tự sinh</span>
+                    : <button type="button" className="btn btn-link btn-sm p-0" onClick={() => setManualNote(null)}>
+                        <i className="bi bi-arrow-repeat me-1" aria-hidden="true" />Tự sinh lại
+                    </button>}
+            </div>
+            <textarea id={`${titleId}-note`} className="form-control" rows={3} maxLength={2000} value={note}
+                onChange={(event) => setNote(event.target.value)} />
+        </div> : <FormField label="Ghi chú">
             <textarea className="form-control" rows={3} value={note} placeholder="Không bắt buộc"
                 onChange={(event) => setNote(event.target.value)} />
-        </FormField>
+        </FormField>}
     </div>;
 
     const summary = <div className="admin-doc-summary">

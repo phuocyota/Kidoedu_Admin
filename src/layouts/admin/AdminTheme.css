@@ -187,6 +187,8 @@
 .admin-doc-summary-card { grid-area: summary; position: sticky; top: 84px; }
 .admin-doc-aside > fieldset, .admin-doc-main > fieldset { min-width: 0; }
 .admin-doc-fields { display: grid; gap: 14px; }
+.admin-doc-number { font-weight: 700; letter-spacing: .02em; background: #f3f6f8; font-variant-numeric: tabular-nums; }
+.admin-ref-type { flex: 0 0 42%; }
 .admin-doc-summary { display: grid; gap: 12px; }
 .admin-doc-summary dl { display: grid; gap: 6px; margin: 0; }
 .admin-doc-summary dl > div { display: flex; justify-content: space-between; gap: 12px; font-size: .9rem; }

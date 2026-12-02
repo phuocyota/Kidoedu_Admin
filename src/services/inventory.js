@@ -21,6 +21,7 @@ export const inventoryApi = {
     getWarehouses: requestWarehouses,
     batches: (variantId, signal) => client.get(`/inventory-batches/variant/${variantId}`, { signal }),
     documents: (params, signal) => client.get('/inventory-documents', { params, signal }),
+    nextNumber: (kind, signal) => client.get('/inventory-documents/next-number', { params: { kind }, signal }),
     document: (id, signal) => client.get(`/inventory-documents/${encodeURIComponent(id)}`, { signal }),
     reverse: (id, payload, key) => post(`/inventory-documents/${encodeURIComponent(id)}/reverse`, payload, key),
     stocktakes: (params, signal) => client.get('/stocktakes', { params, signal }),

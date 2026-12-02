@@ -16,12 +16,15 @@ function DocumentStatus({ status }) {
 }
 
 const listColumns = [
-    { key: 'documentNo', label: 'Số chứng từ', render: (row) => <Link className="fw-semibold text-nowrap" to={documentUrl(row.id)}>{row.documentNo}</Link> },
+    { key: 'documentNo', label: 'Số chứng từ', render: (row) => <>
+        <Link className="fw-semibold text-nowrap" to={documentUrl(row.id)}>{row.code || row.documentNo}</Link>
+        {row.code && <div className="small text-muted text-nowrap">{row.documentNo}</div>}
+    </> },
     { key: 'type', label: 'Loại chứng từ', render: (row) => row.typeLabel || documentTypes[row.type] || row.type },
     { key: 'warehouseName', label: 'Kho', render: (row) => [row.warehouseName, row.targetWarehouseName].filter(Boolean).join(' → ') || '—' },
     { key: 'occurredAt', label: 'Thời gian', render: (row) => formatDateTime(row.occurredAt) },
     { key: 'status', label: 'Trạng thái', render: (row) => <DocumentStatus status={row.status} /> },
-    { key: 'note', label: 'Ghi chú' },
+    { key: 'note', label: 'Diễn giải', render: (row) => row.description ?? row.note ?? '—' },
 ];
 
 const rowId = (row) => row.id;
@@ -124,7 +127,7 @@ function DocumentDetail({ id }) {
 
     return <section className="admin-page">
         <Link className="admin-back" to="/inventory/documents"><i className="bi bi-arrow-left" aria-hidden="true" /> Chứng từ kho</Link>
-        <PageHeader title={record?.documentNo ?? 'Chi tiết chứng từ'} actions={canReverse &&
+        <PageHeader title={record ? (record.code || record.documentNo) : 'Chi tiết chứng từ'} actions={canReverse &&
             <button type="button" className="btn btn-outline-danger" onClick={() => setConfirm(true)}>Đảo chứng từ</button>} />
         {reversal && <div className="alert alert-success" role="status">Đã đảo chứng từ. <Link to={documentUrl(reversal.id)}>{reversal.documentNo}</Link></div>}
         <RequestState {...query} />
@@ -137,7 +140,8 @@ function DocumentDetail({ id }) {
                     {record.targetWarehouseName && <div><dt>Kho đích</dt><dd>{record.targetWarehouseName}</dd></div>}
                     <div><dt>Thời gian</dt><dd>{formatDateTime(record.occurredAt)}</dd></div>
                     {record.reasonCode && <div><dt>Lý do</dt><dd>{({ ...adjustmentReasons, ...reversalReasons })[record.reasonCode] || record.reasonCode}</dd></div>}
-                    {record.note && <div><dt>Ghi chú</dt><dd className="admin-error">{record.note}</dd></div>}
+                    {record.code && <div><dt>Số chứng từ hệ thống kho</dt><dd>{record.documentNo}</dd></div>}
+                    {(record.description ?? record.note) && <div><dt>Diễn giải</dt><dd className="admin-error">{record.description ?? record.note}</dd></div>}
                     {record.reversedBy && <div><dt>Chứng từ đảo</dt><dd><Link to={documentUrl(record.reversedBy.id)}>{record.reversedBy.documentNo}</Link></dd></div>}
                     {record.reversalOfDocumentId && <div><dt>Chứng từ gốc</dt><dd><Link to={documentUrl(record.reversalOfDocumentId)}>Xem chứng từ gốc</Link></dd></div>}
                 </dl>
