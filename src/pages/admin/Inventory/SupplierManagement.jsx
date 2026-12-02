@@ -97,7 +97,8 @@ export default function SupplierManagement() {
     const pages = Math.max(1, Math.ceil(total / LIMIT));
 
     return <section className="admin-page">
-        <PageHeader title="Nhà cung cấp" description="Quản lý thông tin liên hệ của nhà cung cấp KidoEdu và cửa hàng."
+        <PageHeader title="Nhà cung cấp" eyebrow="Vận hành / Nhà cung cấp"
+            description="Quản lý thông tin liên hệ của nhà cung cấp KidoEdu và cửa hàng."
             actions={<button type="button" className="btn btn-outline-secondary" onClick={() => load()} disabled={loading}>
                 <RefreshCw size={16} /> Làm mới
             </button>} />

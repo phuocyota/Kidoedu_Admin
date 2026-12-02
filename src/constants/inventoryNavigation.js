@@ -1,6 +1,6 @@
 import {
     ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, Boxes, ClipboardCheck, Files,
-    History, LayoutDashboard, SlidersHorizontal, Truck,
+    History, LayoutDashboard, SlidersHorizontal,
 } from 'lucide-react';
 
 export const inventoryPermissions = {
@@ -24,7 +24,6 @@ export const inventoryNavigation = [
     { path: '/inventory-receipts', label: 'Phiếu nhập / xuất', exact: true, icon: Files },
     { path: '/inventory/stocktakes', label: 'Kiểm kho', platform: true, icon: ClipboardCheck },
     { path: '/inventory/trace', label: 'Truy xuất lô', platform: true, icon: History },
-    { path: '/inventory/suppliers', label: 'Nhà cung cấp', icon: Truck },
 ];
 
 export const isInventoryPath = (path) => inventoryNavigation.some(({ path: base, exact }) =>

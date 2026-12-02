@@ -17,6 +17,7 @@ const sections = [
         { path: '/orders', icon: ShoppingBag, label: 'Đơn hàng', permission: 'order.read' },
         { path: '/products', icon: Package, label: 'Sản phẩm', permission: 'product.read' },
         { path: '/inventory', label: 'Kho', permission: 'inventory.read', group: true },
+        { path: '/inventory/suppliers', icon: Truck, label: 'Nhà cung cấp', permission: 'inventory.read', matchNested: true },
         { path: '/payments', icon: CreditCard, label: 'Thanh toán', permission: 'shipping.payment.read' },
         { path: '/shipping', icon: Truck, label: 'Vận chuyển', permission: 'shipping.payment.read' },
     ],
@@ -59,11 +60,12 @@ export default function SidebarMenu({ collapsed, onExpand, onNavigate }) {
             const visibleItems = items.filter(({ permission }) => !permission || hasPermission([permission]));
             if (!visibleItems.length) return null;
             return <ul className="kido-nav-group" key={items[0].path}>
-                {visibleItems.map(({ path, label, icon: Icon, group }) => <li key={path}>
+                {visibleItems.map(({ path, label, icon: Icon, group, matchNested }) => <li key={path}>
                     {group ? <InventoryMenu key={inInventory} active={inInventory} collapsed={collapsed}
                         onExpand={onExpand} onNavigate={onNavigate} />
                         : <Link to={path} onClick={onNavigate} className="kido-nav-link" aria-label={label}
-                            title={collapsed ? label : undefined} aria-current={currentPath === path ? 'page' : undefined}>
+                            title={collapsed ? label : undefined}
+                            aria-current={currentPath === path || (matchNested && currentPath.startsWith(path + '/')) ? 'page' : undefined}>
                             <Icon size={19} /><span>{label}</span>
                         </Link>}
                 </li>)}
