@@ -1,16 +1,15 @@
 import React, { useState } from "react";
 import { inventoryApi } from "../../../services/inventory";
 
-export default function SupplierCreateModal({ show, onClose, onSaved }) {
+const EMPTY_FORM = { supplierName: "", phone: "", email: "", address: "", note: "" };
+const toForm = (supplier) => Object.fromEntries(Object.keys(EMPTY_FORM).map((key) => [key, supplier?.[key] ?? ""]));
+
+/** Thêm mới, hoặc sửa khi truyền `supplier`. */
+export default function SupplierCreateModal({ show, onClose, onSaved, supplier = null }) {
+    const editing = Boolean(supplier?.supplierId);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
-    const [form, setForm] = useState({
-        supplierName: "",
-        phone: "",
-        email: "",
-        address: "",
-        note: "",
-    });
+    const [form, setForm] = useState(() => toForm(supplier));
 
     const update = (key, value) => {
         setForm((prev) => ({ ...prev, [key]: value }));
@@ -25,15 +24,18 @@ export default function SupplierCreateModal({ show, onClose, onSaved }) {
         }
         setSaving(true);
         try {
-            const payload = Object.fromEntries(Object.entries(form).map(([key, value]) => [key, value.trim()])
-                .filter(([, value]) => value !== ""));
-            const { data } = await inventoryApi.createSupplier(payload);
+            const trimmed = Object.entries(form).map(([key, value]) => [key, String(value ?? "").trim()]);
+            // Khi sửa gửi cả trường rỗng để xoá giá trị cũ; khi tạo bỏ trường rỗng.
+            const payload = Object.fromEntries(editing ? trimmed : trimmed.filter(([, value]) => value !== ""));
+            const { data } = editing
+                ? await inventoryApi.updateSupplier(supplier.supplierId, payload)
+                : await inventoryApi.createSupplier(payload);
             onSaved?.(data);
-            setForm({ supplierName: "", phone: "", email: "", address: "", note: "" });
+            setForm(EMPTY_FORM);
             onClose();
         } catch (err) {
             const message = err.response?.data?.message;
-            setError(Array.isArray(message) ? message.join(". ") : message || "Không thể tạo nhà cung cấp.");
+            setError(Array.isArray(message) ? message.join(". ") : message || "Không thể lưu nhà cung cấp.");
         } finally {
             setSaving(false);
         }
@@ -46,7 +48,7 @@ export default function SupplierCreateModal({ show, onClose, onSaved }) {
             className="modal fade show"
             role="dialog"
             aria-modal="true"
-            aria-label="Thêm nhà cung cấp"
+            aria-label={editing ? "Sửa nhà cung cấp" : "Thêm nhà cung cấp"}
             style={{ display: "block", background: "rgba(0,0,0,0.4)" }}
         >
             <div className="modal-dialog modal-lg">
@@ -55,7 +57,7 @@ export default function SupplierCreateModal({ show, onClose, onSaved }) {
                     {/* HEADER */}
                     <div className="modal-header">
                         <h5 className="modal-title fw-semibold">
-                            Thêm nhà cung cấp
+                            {editing ? `Sửa nhà cung cấp: ${supplier.supplierName}` : "Thêm nhà cung cấp"}
                         </h5>
                         <button className="btn-close" aria-label="Đóng nhà cung cấp" disabled={saving} onClick={onClose}></button>
                     </div>

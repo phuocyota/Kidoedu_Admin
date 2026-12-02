@@ -17,5 +17,6 @@ export const inventoryNavigation = [
     ...inventoryEntries.map((entry) => ({ ...entry, permissions: inventoryPermissions.create })),
     { path: '/inventory/stocktakes', label: 'Kiểm kho', platform: true },
     { path: '/inventory/trace', label: 'Truy xuất lô', platform: true },
+    { path: '/inventory/suppliers', label: 'Nhà cung cấp' },
     { path: '/ware-house', label: 'Kho hàng' },
 ];
