@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { ConfirmDialog, DataTable, FormField, PageHeader, RequestState, StatusBadge } from '../../../components/admin/AdminUI';
+import { ConfirmDialog, DataTable, FormField, PageHeader, Pagination, RequestState, SearchField, StatusBadge, Toolbar } from '../../../components/admin/AdminUI';
 import { inventoryApi } from '../../../services/inventory';
 import { hasPermission } from '../../../utils/permission';
-import { CursorNav, SelectField, WarehouseField } from './InventoryFields';
+import { SelectField, WarehouseField } from './InventoryFields';
 import { documentTypes, formatCost, adjustmentReasons, formatDateTime, formatQty } from './inventoryFormData';
 import { useCursorPagination, useDocumentKey, useInventoryAction, useInventoryQuery } from './inventoryHooks';
 
@@ -16,21 +16,22 @@ function DocumentStatus({ status }) {
 }
 
 const listColumns = [
+    { key: 'occurredAt', label: 'Ngày hạch toán', render: (row) => formatDateTime(row.occurredAt) },
     { key: 'documentNo', label: 'Số chứng từ', render: (row) => <>
         <Link className="fw-semibold text-nowrap" to={documentUrl(row.id)}>{row.code || row.documentNo}</Link>
         {row.code && <div className="small text-muted text-nowrap">{row.documentNo}</div>}
     </> },
+    { key: 'note', label: 'Diễn giải', render: (row) => row.description ?? row.note ?? '—' },
     { key: 'type', label: 'Loại chứng từ', render: (row) => row.typeLabel || documentTypes[row.type] || row.type },
     { key: 'warehouseName', label: 'Kho', render: (row) => [row.warehouseName, row.targetWarehouseName].filter(Boolean).join(' → ') || '—' },
-    { key: 'occurredAt', label: 'Thời gian', render: (row) => formatDateTime(row.occurredAt) },
     { key: 'status', label: 'Trạng thái', render: (row) => <DocumentStatus status={row.status} /> },
-    { key: 'note', label: 'Diễn giải', render: (row) => row.description ?? row.note ?? '—' },
 ];
 
 const rowId = (row) => row.id;
 
 export function InventoryDocuments() {
     const [params] = useSearchParams();
+    const [search, setSearch] = useState('');
     const [type, setType] = useState('');
     const [warehouseId, setWarehouseId] = useState(params.get('warehouseId') ?? '');
     const [from, setFrom] = useState('');
@@ -46,23 +47,29 @@ export function InventoryDocuments() {
     const records = useInventoryQuery(load, invalidRange ? null : JSON.stringify([type, warehouseId, from, to, cursor]));
     const filter = (setter) => (event) => { setter(event.target.value); pagination.reset(); };
 
+    const term = search.trim().toLocaleLowerCase('vi-VN');
+    const rows = (records.data?.data ?? []).filter((row) => !term
+        || [row.code, row.documentNo, row.description, row.note].some((text) => text?.toLocaleLowerCase('vi-VN').includes(term)));
+
     return <section className="admin-page">
         <PageHeader title="Chứng từ kho" />
         <div className="card">
-            <div className="card-body">
-                <div className="admin-filters">
-                    <SelectField label="Loại chứng từ" options={documentTypes} placeholder="Tất cả loại" value={type} onChange={filter(setType)} />
-                    <WarehouseField warehouses={warehouses.data} value={warehouseId} onChange={filter(setWarehouseId)} />
-                    <FormField label="Từ ngày"><input className="form-control" type="date" value={from} onChange={filter(setFrom)} /></FormField>
-                    <FormField label="Đến ngày"><input className="form-control" type="date" value={to} onChange={filter(setTo)} /></FormField>
-                </div>
-                <RequestState error={warehouses.error} retry={warehouses.retry} />
-                {invalidRange && <div className="alert alert-warning mb-0" role="alert">Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.</div>}
-                <RequestState {...records} />
-            </div>
+            <Toolbar more={<>
+                <FormField label="Từ ngày"><input className="form-control" type="date" value={from} onChange={filter(setFrom)} /></FormField>
+                <FormField label="Đến ngày"><input className="form-control" type="date" value={to} onChange={filter(setTo)} /></FormField>
+            </>}>
+                <SearchField label="Tìm chứng từ trên trang" placeholder="Tìm số chứng từ, diễn giải trên trang này"
+                    value={search} onChange={(event) => setSearch(event.target.value)} />
+                <SelectField label="Loại chứng từ" options={documentTypes} placeholder="Tất cả loại" value={type} onChange={filter(setType)} />
+                <WarehouseField warehouses={warehouses.data} value={warehouseId} onChange={filter(setWarehouseId)} />
+            </Toolbar>
+            <RequestState error={warehouses.error} retry={warehouses.retry} />
+            {invalidRange && <div className="alert alert-warning m-3" role="alert">Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.</div>}
+            <RequestState {...records} />
             {records.data && <>
-                <DataTable columns={listColumns} rows={records.data.data} rowKey={rowId} empty="Không tìm thấy chứng từ phù hợp." />
-                <CursorNav pagination={pagination} nextCursor={records.data.nextCursor} label="Phân trang chứng từ" />
+                <DataTable columns={listColumns} rows={rows} rowKey={rowId} empty="Không tìm thấy chứng từ phù hợp trên trang này." />
+                <Pagination label="Phân trang chứng từ" page={pagination.page} count={rows.length} hasNext={Boolean(records.data.nextCursor)}
+                    onPrevious={pagination.previous} onNext={() => pagination.next(records.data.nextCursor)} />
             </>}
         </div>
     </section>;

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Plus, RefreshCw, Truck } from 'lucide-react';
 import { inventoryApi } from '../../../services/inventory';
 import { hasPermission } from '../../../utils/permission';
-import { ConfirmDialog, DataTable, FormField, PageHeader, RequestState, StatusBadge } from '../../../components/admin/AdminUI';
+import { ConfirmDialog, DataTable, FormField, PageHeader, Pagination, RequestState, SearchField, StatCard, StatusBadge, Toolbar } from '../../../components/admin/AdminUI';
 import SupplierCreateModal from './SupplierCreateModal';
 
 const LIMIT = 20;
@@ -96,41 +97,39 @@ export default function SupplierManagement() {
     const pages = Math.max(1, Math.ceil(total / LIMIT));
 
     return <section className="admin-page">
-        <PageHeader title="Nhà cung cấp" actions={canWrite &&
-            <button type="button" className="btn btn-primary" onClick={() => setEditing({})}>
-                <i className="bi bi-plus-lg me-1" aria-hidden="true" />Thêm nhà cung cấp
+        <PageHeader title="Nhà cung cấp" description="Quản lý thông tin liên hệ của nhà cung cấp KidoEdu và cửa hàng."
+            actions={<button type="button" className="btn btn-outline-secondary" onClick={() => load()} disabled={loading}>
+                <RefreshCw size={16} /> Làm mới
             </button>} />
-
+        {!loading && !error && <div className="admin-stat-grid mb-3">
+            <StatCard icon={Truck} tone="indigo" label={search || owner ? 'Nhà cung cấp khớp bộ lọc' : 'Tổng số nhà cung cấp'}
+                value={total.toLocaleString('vi-VN')} />
+        </div>}
         <div className="card">
-        <form className="card-body admin-filters align-items-end"
-            onSubmit={(event) => { event.preventDefault(); setPage(1); setSearch(keyword.trim()); }}>
-            <FormField label="Tìm kiếm">
-                <input className="form-control" placeholder="Tên, số điện thoại, email…" value={keyword}
-                    onChange={(event) => setKeyword(event.target.value)} />
-            </FormField>
-            <FormField label="Thuộc">
-                <select className="form-select" value={owner} onChange={(event) => { setPage(1); setOwner(event.target.value); }}>
-                    <option value="">Tất cả</option>
-                    <option value="none">Kidoedu</option>
-                    {owners.map(([id, name]) => <option key={id} value={id}>Cửa hàng: {name}</option>)}
-                </select>
-            </FormField>
-            <div><button type="submit" className="btn btn-outline-primary">Tìm</button></div>
-        </form>
-        {notice && <div className="alert alert-success mx-3" role="status">{notice}</div>}
-            {loading || error
-                ? <div className="card-body pt-0"><RequestState loading={loading} error={error} retry={() => load()} /></div>
-                : <DataTable columns={columns} rows={rows} rowKey={(s) => s.supplierId}
-                    empty={search || owner ? 'Không có nhà cung cấp khớp bộ lọc.' : 'Chưa có nhà cung cấp.'} />}
-        </div>
-
-        <div className="d-flex justify-content-between align-items-center mt-3">
-            <span className="text-muted small">{total} nhà cung cấp</span>
-            {pages > 1 && <div className="d-flex align-items-center gap-2">
-                <button type="button" className="btn btn-sm btn-outline-secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>← Trước</button>
-                <span className="small">Trang {page}/{pages}</span>
-                <button type="button" className="btn btn-sm btn-outline-secondary" disabled={page >= pages} onClick={() => setPage(page + 1)}>Sau →</button>
-            </div>}
+            <form onSubmit={(event) => { event.preventDefault(); setPage(1); setSearch(keyword.trim()); }}>
+                <Toolbar more={<FormField label="Thuộc">
+                    <select className="form-select" value={owner} onChange={(event) => { setPage(1); setOwner(event.target.value); }}>
+                        <option value="">Tất cả</option>
+                        <option value="none">Kidoedu</option>
+                        {owners.map(([id, name]) => <option key={id} value={id}>Cửa hàng: {name}</option>)}
+                    </select>
+                </FormField>}>
+                    <SearchField label="Tìm nhà cung cấp" placeholder="Tên, số điện thoại, email…" value={keyword}
+                        onChange={(event) => setKeyword(event.target.value)} />
+                    <button type="submit" className="btn btn-outline-secondary">Tìm</button>
+                    {canWrite && <button type="button" className="btn btn-accent" onClick={() => setEditing({})}>
+                        <Plus size={16} /> Thêm nhà cung cấp
+                    </button>}
+                </Toolbar>
+            </form>
+            {notice && <div className="alert alert-success m-3" role="status">{notice}</div>}
+            <RequestState loading={loading} error={error} retry={() => load()} />
+            {!loading && !error && <>
+                <DataTable columns={columns} rows={rows} rowKey={(supplier) => supplier.supplierId}
+                    empty={search || owner ? 'Không có nhà cung cấp khớp bộ lọc.' : 'Chưa có nhà cung cấp.'} />
+                <Pagination label="Phân trang nhà cung cấp" page={page} pageCount={pages} total={total}
+                    hasNext={page < pages} onPrevious={() => setPage(page - 1)} onNext={() => setPage(page + 1)} />
+            </>}
         </div>
 
         {editing && <SupplierCreateModal show supplier={editing.supplierId ? editing : null}

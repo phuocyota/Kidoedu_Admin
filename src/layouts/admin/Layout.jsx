@@ -1,13 +1,37 @@
 import { useEffect, useRef, useState } from 'react';
 import Snackbar from '@mui/material/Snackbar';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Files } from 'lucide-react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import 'bootstrap-icons/font/bootstrap-icons.css';
+import { PageHeader, Tabs } from '../../components/admin/AdminUI';
+import { sidebarPreferenceKey } from '../../constants/site';
+import { isInventoryPath } from '../../constants/inventoryNavigation';
+import { useInventoryNavigation, useLegacyInventory } from '../../pages/admin/Inventory/InventoryPlatform';
 import Header from './Header';
 import Sidebar from './Sidebar';
 import './AdminLayout.css';
 import './AdminTheme.css';
 
+function InventoryHub({ title }) {
+    const entries = useInventoryNavigation();
+    const legacy = useLegacyInventory();
+    const showDocuments = !['Chứng từ kho', 'Phiếu nhập xuất kho'].includes(title);
+    return <PageHeader title="Quản lý kho" level="h2" eyebrow="Vận hành / Kho"
+        description="Theo dõi tồn kho, chứng từ và luồng hàng giữa các kho."
+        actions={showDocuments && <Link className="btn btn-outline-secondary" to={legacy ? '/inventory-receipts' : '/inventory/documents'}>
+            <Files size={16} /> Xem chứng từ
+        </Link>}>
+        <Tabs items={entries} label="Nghiệp vụ kho" />
+    </PageHeader>;
+}
+
 export default function Layout({ title }) {
+    const [collapsed, setCollapsed] = useState(() => localStorage.getItem(sidebarPreferenceKey) === '1');
+    const toggleSidebar = () => {
+        const next = !collapsed;
+        setCollapsed(next);
+        localStorage.setItem(sidebarPreferenceKey, next ? '1' : '0');
+    };
     const mobileNav = useRef(null);
     const [forbidden, setForbidden] = useState(false);
 
@@ -17,6 +41,7 @@ export default function Layout({ title }) {
         return () => window.removeEventListener('admin-api-forbidden', notifyForbidden);
     }, []);
     const { pathname } = useLocation();
+    const isInventory = isInventoryPath(pathname.replace(/\/+$/, ''));
 
     useEffect(() => {
         mobileNav.current?.close();
@@ -32,11 +57,11 @@ export default function Layout({ title }) {
     }, []);
 
     return (
-        <div className="kido-admin">
+        <div className={`kido-admin${collapsed ? ' kido-admin--collapsed' : ''}`}>
             <a className="visually-hidden-focusable kido-skip-link" href="#admin-content">Đến nội dung chính</a>
             <Snackbar open={forbidden} autoHideDuration={4000} onClose={() => setForbidden(false)}
                 message="Không có quyền" anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} />
-            <div className="kido-desktop-nav"><Sidebar /></div>
+            <div className="kido-desktop-nav"><Sidebar collapsed={collapsed} onCollapse={toggleSidebar} /></div>
             <dialog
                 className="kido-mobile-nav"
                 id="admin-mobile-menu"
@@ -49,8 +74,9 @@ export default function Layout({ title }) {
                 <Sidebar onClose={() => mobileNav.current?.close()} />
             </dialog>
             <div className="kido-workspace">
-                <Header title={title} onOpenMenu={() => mobileNav.current?.showModal()} />
+                <Header title={title} parent={isInventory ? 'Kho' : undefined} onOpenMenu={() => mobileNav.current?.showModal()} />
                 <main className="kido-content" id="admin-content" tabIndex={-1}>
+                    {isInventory && <InventoryHub title={title} />}
                     <Outlet />
                 </main>
             </div>

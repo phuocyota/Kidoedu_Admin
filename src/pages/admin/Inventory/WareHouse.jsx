@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Plus, RefreshCw, Warehouse } from 'lucide-react';
+import { EmptyState, PageHeader, RequestState, StatCard } from '../../../components/admin/AdminUI';
 import { Link } from 'react-router-dom';
 import { createWarehouse, deleteWarehouse, getWarehouses, updateWarehouse } from '../../../services/warehouse';
 import './css/InventoryManager.css';
@@ -75,16 +77,18 @@ export default function WarehouseList() {
     };
 
     return (
-        <section className="container-fluid p-3 p-lg-4">
-            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                <h1 className="h4 mb-0">Danh sách kho</h1>
-                <button type="button" className="btn btn-primary" onClick={() => open('create')}>Tạo kho</button>
-            </div>
+        <section className="admin-page">
+            <PageHeader title="Tổng quan kho" description="Quản lý danh sách kho và mở tồn kho theo từng địa điểm."
+                actions={<>
+                    <button type="button" className="btn btn-outline-secondary" onClick={() => load()} disabled={loading}><RefreshCw size={16} /> Làm mới</button>
+                    <button type="button" className="btn btn-accent" onClick={() => open('create')}><Plus size={16} /> Tạo kho</button>
+                </>} />
             {notice && <div className="alert alert-success" role="status">{notice}</div>}
-            {loading && <div className="card card-body" role="status">Đang tải danh sách kho…</div>}
-            {listError && <div className="alert alert-danger" role="alert">{listError}{' '}
-                <button type="button" className="btn btn-link p-0" onClick={() => load()}>Thử lại</button></div>}
-            {!loading && !listError && warehouses.length === 0 && <div className="card card-body text-center text-muted">Chưa có kho.</div>}
+            {(loading || listError) && <div className="card"><RequestState loading={loading} error={listError} retry={() => load()} /></div>}
+            {!loading && !listError && <div className="admin-stat-grid mb-3">
+                <StatCard icon={Warehouse} tone="blue" label="Tổng số kho" value={warehouses.length.toLocaleString('vi-VN')} />
+            </div>}
+            {!loading && !listError && warehouses.length === 0 && <div className="card"><EmptyState>Chưa có kho.</EmptyState></div>}
             {!loading && !listError && <div className="row g-3">
                 {warehouses.map((warehouse) => (
                     <div key={warehouse.warehouseId} className="col-12 col-md-6 col-xl-3">

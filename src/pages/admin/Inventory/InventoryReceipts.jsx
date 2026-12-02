@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { DataTable, FormField, Pagination, RequestState, SearchField, Toolbar } from '../../../components/admin/AdminUI';
 import InventoryModal from './InventoryModal';
 import InventoryViewModal from './InventoryViewModal';
 import { inventoryApi } from '../../../services/inventory';
@@ -45,6 +46,7 @@ export default function InventoryReceipts() {
     const loading = !filterError && result?.key !== requestKey;
     const rows = result?.key === requestKey ? result.rows : [];
     const totalPages = result?.key === requestKey ? result.totalPages : 1;
+    const total = result?.key === requestKey ? result.total : undefined;
     const error = result?.key === requestKey && result.error;
 
     useEffect(() => {
@@ -82,11 +84,11 @@ export default function InventoryReceipts() {
                     });
                     const pages = Math.max(1, Math.ceil(filtered.length / limit));
                     if (page > pages) return setPage(pages);
-                    setResult({ key: requestKey, rows: filtered.slice((page - 1) * limit, page * limit), totalPages: pages });
+                    setResult({ key: requestKey, rows: filtered.slice((page - 1) * limit, page * limit), totalPages: pages, total: filtered.length });
                 } else {
                     const pages = Math.max(1, data.totalPages);
                     if (page > pages) return setPage(pages);
-                    setResult({ key: requestKey, rows: data.data, totalPages: pages });
+                    setResult({ key: requestKey, rows: data.data, totalPages: pages, total: data.total });
                 }
             }).catch(() => {
                 if (!controller.signal.aborted) setResult({ key: requestKey, rows: [], totalPages: 1, error: true });
@@ -119,6 +121,19 @@ export default function InventoryReceipts() {
         }
     };
 
+    const columns = [
+        { key: 'date', label: 'Ngày hạch toán', render: (row) => formatDate(issue ? row.issueDate : row.receiptDate || row.createdAt) },
+        { key: 'code', label: 'Số chứng từ', render: (row) => <button type="button" className="btn btn-link p-0 text-nowrap"
+            disabled={opening} onClick={() => openDetail(row)}>{issue ? row.issueCode : row.receiptCode}</button> },
+        { key: 'note', label: 'Diễn giải', render: (row) => row.note || '—' },
+        { key: 'type', label: 'Loại', render: (row) => issue || row.type === 'export' ? 'Xuất kho' : 'Nhập kho' },
+        ...(!issue ? [
+            { key: 'supplier', label: 'Nhà cung cấp', render: (row) => row.supplier?.supplierName || '—' },
+            { key: 'totalAmount', label: 'Tổng tiền', render: (row) => <span className="text-nowrap">{numberDisplay.format(row.totalAmount || 0)} ₫</span> },
+        ] : []),
+    ];
+    const pageAmount = rows.reduce((sum, row) => sum + Number(row.totalAmount || 0), 0);
+
     return (
         <div className="card shadow-sm">
             <div className="card-body">
@@ -133,75 +148,54 @@ export default function InventoryReceipts() {
                 {optionsError && <div className="alert alert-warning" role="alert">Không tải được một số danh mục.{' '}
                     <button type="button" className="btn btn-link p-0" onClick={() => setOptionsVersion((current) => current + 1)}>Thử lại</button></div>}
                 {notice && <div className="alert alert-success" role="status">{notice}</div>}
-                <div className="nav nav-pills gap-1 mb-3" aria-label="Nhóm phiếu kho">
+                <div className="nav nav-pills gap-1" aria-label="Nhóm phiếu kho">
                     {[['receipt', 'Phiếu nhập và lịch sử'], ['issue', 'Phiếu xuất kho']].map(([value, label]) => (
                         <button key={value} type="button" className={`nav-link ${kind === value ? 'active' : ''}`} aria-pressed={kind === value}
                             onClick={() => { if (kind !== value) { setKind(value); reset(); setNotice(''); setDetailError(''); } }}>{label}</button>
                     ))}
                 </div>
-                <div className="row g-2 align-items-end mb-3">
-                    <label className="col-12 col-lg-4 form-label mb-0">Tìm kiếm
-                        <input className="form-control" type="search" placeholder={issue ? 'Mã phiếu xuất' : 'Mã phiếu hoặc nhà cung cấp'}
-                            value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} />
-                    </label>
-                    {!issue && <label className="col-6 col-lg form-label mb-0">Nhà cung cấp
-                        <select className="form-select" value={filters.supplierId} onChange={(event) => setField('supplierId', event.target.value)}>
-                            <option value="">Tất cả</option>
-                            {suppliers.map((s) => <option key={s.supplierId} value={s.supplierId}>{s.supplierName}</option>)}
-                        </select>
-                    </label>}
-                    <label className="col-6 col-lg form-label mb-0">Từ ngày
-                        <input className="form-control" type="date" value={filters.fromDate} onChange={(event) => setField('fromDate', event.target.value)} />
-                    </label>
-                    <label className="col-6 col-lg form-label mb-0">Đến ngày
-                        <input className="form-control" type="date" value={filters.toDate} onChange={(event) => setField('toDate', event.target.value)} />
-                    </label>
-                    <div className="col-auto">
-                        <button type="button" className="btn btn-outline-secondary" onClick={reset}>Xóa bộ lọc</button>
-                    </div>
-                    {!issue && <>
-                        <label className="col-6 col-lg-3 form-label mb-0">Loại phiếu lưu
-                            <select className="form-select" value={filters.type} onChange={(event) => setField('type', event.target.value)}>
-                                <option value="">Tất cả</option><option value="import">Phiếu nhập</option><option value="export">Phiếu xuất cũ</option>
-                            </select>
-                        </label>
-                        {[['minTotal', 'Tổng tiền từ (₫)'], ['maxTotal', 'Tổng tiền đến (₫)']].map(([name, label]) => (
-                            <label className="col-6 col-lg-3 form-label mb-0" key={name}>{label}
-                                <input className="form-control" type="number" min={0} value={filters[name]}
-                                    onChange={(event) => setField(name, event.target.value)} />
-                            </label>
-                        ))}
-                    </>}
-                </div>
-                {detailError && <div className="alert alert-danger" role="alert">{detailError}</div>}
-                {filterError && <div className="alert alert-warning" role="alert">{filterError}</div>}
-                {error && <div className="alert alert-danger" role="alert">Không tải được danh sách phiếu.{' '}
-                    <button type="button" className="btn btn-link p-0" onClick={refresh}>Thử lại</button></div>}
-                {!error && !filterError && <div className="table-responsive" aria-busy={loading}>
-                    <table className="table table-hover align-middle">
-                        <thead className="table-light">
-                            <tr><th>Mã phiếu</th><th>Loại</th><th>Ngày</th>{!issue && <><th>Nhà cung cấp</th><th>Tổng tiền</th></>}<th>Ghi chú</th></tr>
-                        </thead>
-                        <tbody>
-                            {loading && <tr><td colSpan={issue ? 4 : 6} className="text-center py-4" role="status">Đang tải…</td></tr>}
-                            {!loading && !rows.length && <tr><td colSpan={issue ? 4 : 6} className="text-center text-muted py-4">Không tìm thấy phiếu.</td></tr>}
-                            {rows.map((row) => <tr key={issue ? row.issueId : row.receiptId}>
-                                <td><button type="button" className="btn btn-link p-0 text-nowrap" disabled={opening}
-                                    onClick={() => openDetail(row)}>{issue ? row.issueCode : row.receiptCode}</button></td>
-                                <td className="text-nowrap">{issue || row.type === 'export' ? 'Xuất kho' : 'Nhập kho'}</td>
-                                <td className="text-nowrap">{formatDate(issue ? row.issueDate : row.receiptDate || row.createdAt)}</td>
-                                {!issue && <><td>{row.supplier?.supplierName || '—'}</td><td className="text-nowrap">{numberDisplay.format(row.totalAmount || 0)} ₫</td></>}
-                                <td>{row.note || '—'}</td>
-                            </tr>)}
-                        </tbody>
-                    </table>
-                </div>}
-                {!loading && totalPages > 1 && <nav className="d-flex justify-content-center align-items-center gap-2 mt-3" aria-label="Phân trang phiếu kho">
-                    <button type="button" className="btn btn-outline-secondary" disabled={page <= 1} onClick={() => setPage((current) => current - 1)}>Trước</button>
-                    <span>Trang {page} / {totalPages}</span>
-                    <button type="button" className="btn btn-outline-secondary" disabled={page >= totalPages} onClick={() => setPage((current) => current + 1)}>Sau</button>
-                </nav>}
             </div>
+            <Toolbar more={<>
+                <FormField label="Từ ngày">
+                    <input className="form-control" type="date" value={filters.fromDate} onChange={(event) => setField('fromDate', event.target.value)} />
+                </FormField>
+                <FormField label="Đến ngày">
+                    <input className="form-control" type="date" value={filters.toDate} onChange={(event) => setField('toDate', event.target.value)} />
+                </FormField>
+                {!issue && [['minTotal', 'Tổng tiền từ (₫)'], ['maxTotal', 'Tổng tiền đến (₫)']].map(([name, label]) =>
+                    <FormField label={label} key={name}>
+                        <input className="form-control" type="number" min={0} value={filters[name]}
+                            onChange={(event) => setField(name, event.target.value)} />
+                    </FormField>
+                )}
+                <button type="button" className="btn btn-outline-secondary align-self-end" onClick={reset}>Xóa bộ lọc</button>
+            </>}>
+                <SearchField label="Tìm kiếm phiếu kho" placeholder={issue ? 'Tìm mã phiếu xuất' : 'Tìm mã phiếu hoặc nhà cung cấp'}
+                    value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} />
+                {!issue && <>
+                    <select className="form-select" aria-label="Nhà cung cấp" value={filters.supplierId}
+                        onChange={(event) => setField('supplierId', event.target.value)}>
+                        <option value="">Tất cả nhà cung cấp</option>
+                        {suppliers.map((supplier) => <option key={supplier.supplierId} value={supplier.supplierId}>{supplier.supplierName}</option>)}
+                    </select>
+                    <select className="form-select" aria-label="Loại phiếu lưu" value={filters.type}
+                        onChange={(event) => setField('type', event.target.value)}>
+                        <option value="">Tất cả loại phiếu</option>
+                        <option value="import">Phiếu nhập</option><option value="export">Phiếu xuất cũ</option>
+                    </select>
+                </>}
+            </Toolbar>
+            <RequestState error={detailError} />
+            {filterError && <div className="alert alert-warning m-3" role="alert">{filterError}</div>}
+            <RequestState loading={loading} error={error ? 'Không tải được danh sách phiếu.' : ''} retry={refresh} />
+            {!loading && !error && !filterError && <>
+                <DataTable columns={columns} rows={rows} rowKey={(row) => issue ? row.issueId : row.receiptId} empty="Không tìm thấy phiếu."
+                    footer={!issue && <tr><th colSpan={columns.length - 1} scope="row">Tổng cộng trên trang</th>
+                        <td>{numberDisplay.format(pageAmount)} ₫</td></tr>} />
+                <Pagination label="Phân trang phiếu kho" page={page} pageCount={totalPages} total={total}
+                    hasNext={page < totalPages} onPrevious={() => setPage((current) => current - 1)}
+                    onNext={() => setPage((current) => current + 1)} />
+            </>}
             {showCreate && <InventoryModal kind={kind} warehouseId={warehouseId} warehouses={warehouses}
                 onClose={() => setShowCreate(false)} onSaved={() => {
                     setShowCreate(false);

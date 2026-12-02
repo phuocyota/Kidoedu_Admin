@@ -1,92 +1,73 @@
+import { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
+import {
+    BarChart3, ChevronDown, CreditCard, Images, LayoutDashboard, MessageSquare,
+    Package, Settings, ShoppingBag, TicketPercent, Truck, Users, Warehouse,
+} from 'lucide-react';
 import { hasPermission } from '../../utils/permission';
-import { inventoryNavigation, inventoryPermissions } from '../../constants/inventoryNavigation';
-import { useLegacyInventory } from '../../pages/admin/Inventory/InventoryPlatform';
+import { isInventoryPath } from '../../constants/inventoryNavigation';
+import { useInventoryNavigation } from '../../pages/admin/Inventory/InventoryPlatform';
 
 const sections = [
-    {
-        label: 'Phân tích',
-        items: [
-            { path: 'dashboard', icon: 'grid-1x2', label: 'Tổng quan' },
-            { path: 'reports', icon: 'bar-chart-line', label: 'Báo cáo', permission: 'report.read' },
-        ],
-    },
-    {
-        label: 'Vận hành',
-        items: [
-            { path: 'orders', icon: 'receipt', label: 'Đơn hàng', permission: 'order.read' },
-            { path: 'products', icon: 'boxes', label: 'Sản phẩm', permission: 'product.read' },
-            { path: 'inventory', icon: 'box-seam', label: 'Kho', permission: 'inventory.read', group: true },
-            { path: 'payments', icon: 'credit-card', label: 'Thanh toán', permission: 'shipping.payment.read' },
-            { path: 'shipping', icon: 'truck', label: 'Vận chuyển', permission: 'shipping.payment.read' },
-        ],
-    },
-    {
-        label: 'Tiếp thị',
-        items: [
-            { path: 'coupons', icon: 'ticket-perforated', label: 'Phiếu giảm giá', permission: 'product.create' },
-            { path: 'banners', icon: 'images', label: 'Banner', permission: 'banner.read' },
-            { path: 'chatbotscripts', icon: 'chat-dots', label: 'Kịch bản chatbot', permission: 'chatbot.create' },
-        ],
-    },
-    {
-        label: 'Hệ thống',
-        items: [
-            { path: 'users', icon: 'people', label: 'Người dùng', permission: 'user.read' },
-            { path: 'settings', icon: 'gear', label: 'Cài đặt', permission: 'system.read' },
-        ],
-    },
+    [
+        { path: '/dashboard', icon: LayoutDashboard, label: 'Tổng quan' },
+        { path: '/reports', icon: BarChart3, label: 'Báo cáo', permission: 'report.read' },
+    ],
+    [
+        { path: '/orders', icon: ShoppingBag, label: 'Đơn hàng', permission: 'order.read' },
+        { path: '/products', icon: Package, label: 'Sản phẩm', permission: 'product.read' },
+        { path: '/inventory', label: 'Kho', permission: 'inventory.read', group: true },
+        { path: '/payments', icon: CreditCard, label: 'Thanh toán', permission: 'shipping.payment.read' },
+        { path: '/shipping', icon: Truck, label: 'Vận chuyển', permission: 'shipping.payment.read' },
+    ],
+    [
+        { path: '/coupons', icon: TicketPercent, label: 'Phiếu giảm giá', permission: 'product.create' },
+        { path: '/banners', icon: Images, label: 'Banner', permission: 'banner.read' },
+        { path: '/chatbotscripts', icon: MessageSquare, label: 'Kịch bản chatbot', permission: 'chatbot.create' },
+    ],
+    [
+        { path: '/users', icon: Users, label: 'Người dùng', permission: 'user.read' },
+        { path: '/settings', icon: Settings, label: 'Cài đặt', permission: 'system.read' },
+    ],
 ];
 
-function InventoryMenu({ currentPath, onNavigate }) {
-    const legacy = useLegacyInventory();
-    const active = currentPath === '/ware-house' || currentPath === '/inventory-receipts'
-        || currentPath === '/inventory' || currentPath.startsWith('/inventory/');
-    return <details className="kido-nav-details" key={active} open={active}>
-        <summary className="kido-nav-link">
-            <i className="bi bi-box-seam" aria-hidden="true" /><span>Kho</span>
-            <i className="bi bi-chevron-down kido-nav-chevron" aria-hidden="true" />
-        </summary>
-        <ul className="kido-nav-submenu">
-            {inventoryNavigation.filter(({ permissions, platform }) => (!platform || !legacy) && hasPermission(permissions ?? inventoryPermissions.read))
-                .map(({ path, label, exact }) => <li key={path}>
-                    <NavLink end={exact} to={path} onClick={onNavigate} className="kido-nav-link">{label}</NavLink>
-                </li>)}
-        </ul>
-    </details>;
+function InventoryMenu({ active, collapsed, onExpand, onNavigate }) {
+    const entries = useInventoryNavigation();
+    const [expanded, setExpanded] = useState(active);
+    const open = !collapsed && expanded;
+    return <>
+        <button className="kido-nav-link" type="button" aria-label="Kho" aria-expanded={open}
+            title={collapsed ? 'Kho' : undefined} data-active={active}
+            onClick={() => { if (collapsed) onExpand(); setExpanded(collapsed || !expanded); }}>
+            <Warehouse size={19} /><span>Kho</span><ChevronDown size={15} className="kido-nav-chevron" />
+        </button>
+        {open && <ul className="kido-nav-submenu">
+            {entries.map(({ path, label, exact }) => <li key={path}>
+                <NavLink end={exact} to={path} onClick={onNavigate} className="kido-nav-link">{label}</NavLink>
+            </li>)}
+        </ul>}
+    </>;
 }
 
-export default function SidebarMenu({ onNavigate }) {
+export default function SidebarMenu({ collapsed, onExpand, onNavigate }) {
     const { pathname } = useLocation();
     const currentPath = pathname.replace(/\/+$/, '');
+    const inInventory = isInventoryPath(currentPath);
 
-    return (
-        <nav className="kido-nav" aria-label="Điều hướng quản trị">
-            {sections.map(({ label, items }) => {
-                const visibleItems = items.filter(({ permission }) => !permission || hasPermission([permission]));
-                if (!visibleItems.length) return null;
-
-                return (
-                    <div className="kido-nav-group" key={label}>
-                        <p>{label}</p>
-                        <ul>
-                            {visibleItems.map(({ path, label: name, icon, group }) => {
-                                const to = `/${path}`;
-                                if (group) return <li key={path}><InventoryMenu currentPath={currentPath} onNavigate={onNavigate} /></li>;
-                                return (
-                                    <li key={path}>
-                                        <Link to={to} onClick={onNavigate} className="kido-nav-link"
-                                            aria-current={currentPath === to ? 'page' : undefined}>
-                                            <i className={`bi bi-${icon}`} aria-hidden="true" />
-                                            <span>{name}</span>
-                                        </Link>
-                                    </li>
-                                );
-                            })}
-                        </ul>
-                    </div>
-                );
-            })}
-        </nav>
-    );
+    return <nav className="kido-nav" aria-label="Điều hướng quản trị">
+        {sections.map((items) => {
+            const visibleItems = items.filter(({ permission }) => !permission || hasPermission([permission]));
+            if (!visibleItems.length) return null;
+            return <ul className="kido-nav-group" key={items[0].path}>
+                {visibleItems.map(({ path, label, icon: Icon, group }) => <li key={path}>
+                    {group ? <InventoryMenu key={inInventory} active={inInventory} collapsed={collapsed}
+                        onExpand={onExpand} onNavigate={onNavigate} />
+                        : <Link to={path} onClick={onNavigate} className="kido-nav-link" aria-label={label}
+                            title={collapsed ? label : undefined} aria-current={currentPath === path ? 'page' : undefined}>
+                            <Icon size={19} /><span>{label}</span>
+                        </Link>}
+                </li>)}
+            </ul>;
+        })}
+    </nav>;
 }

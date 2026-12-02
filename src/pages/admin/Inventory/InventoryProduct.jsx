@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { fetchAllProductsApiForAdminInventerProduct } from "../../../services/Product";
+import { EmptyState, RequestState, SearchField, Toolbar } from "../../../components/admin/AdminUI";
 import { useDebounce } from "../../../hooks/useDebounce";
 import { useSearchParams } from "react-router-dom";
 import "./css/InventoryProduct.css";
@@ -120,44 +121,10 @@ export default function ProductManagement() {
 
             <div className="card shadow-sm">
 
-                {/* HEADER */}
-
-                <div className="card-header">
-
-                    <div className="row align-items-center">
-
-                        <div className="col-md-3">
-                            <h5 className="mb-0">Quản lý tồn kho</h5>
-                        </div>
-
-                        <div className="col-md-6">
-
-                            <div className="input-group">
-
-                                <span className="input-group-text">
-                                    🔍
-                                </span>
-
-                                <input
-                                    className="form-control"
-                                    placeholder="Tìm sản phẩm…"
-                                    aria-label="Tìm sản phẩm trong kho"
-                                    value={q}
-                                    onChange={(e) => {
-                                        setQ(e.target.value);
-                                        setPage(1);
-                                    }}
-                                />
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
+                <Toolbar>
+                    <SearchField label="Tìm sản phẩm trong kho" placeholder="Tìm sản phẩm…"
+                        value={q} onChange={(event) => { setQ(event.target.value); setPage(1); }} />
+                </Toolbar>
 
                 <div className="card-body">
 
@@ -181,25 +148,12 @@ export default function ProductManagement() {
 
 
 
-                    {err && (
-                        <div className="alert alert-danger">{err}</div>
-                    )}
-
-
-
-                    {!loading && products.length === 0 && (
-
-                        <div className="text-center py-5 text-muted">
-                            Không có sản phẩm
-                        </div>
-
-                    )}
-
-
+                    {!loading && <RequestState error={err} retry={() => fetchProducts()} />}
+                    {!loading && !err && products.length === 0 && <EmptyState>Không có sản phẩm.</EmptyState>}
 
                     <div className="row g-3">
 
-                        {products.map((p, index) => {
+                        {!loading && !err && products.map((p, index) => {
 
                             const variantStocks = (p.variants || []).map((variant) => getInventoryStock(variant, warehouseId));
                             const totalStock = variantStocks.includes(null) ? null : variantStocks.reduce((sum, stock) => sum + stock, 0);
@@ -321,7 +275,7 @@ export default function ProductManagement() {
 
                 {/* PAGINATION */}
 
-                {meta && (
+                {!loading && !err && meta && (
 
                     <div className="card-footer">
 

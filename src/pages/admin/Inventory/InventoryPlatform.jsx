@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import { inventoryNavigation, inventoryPermissions } from '../../../constants/inventoryNavigation';
 import { inventoryApi } from '../../../services/inventory';
 import { hasPermission } from '../../../utils/permission';
 
@@ -20,3 +21,9 @@ export function InventoryPlatformProvider({ children }) {
 }
 
 export const useLegacyInventory = () => useContext(InventoryPlatformContext);
+
+export function useInventoryNavigation() {
+    const legacy = useLegacyInventory();
+    return inventoryNavigation.filter(({ permissions, platform }) =>
+        (!platform || !legacy) && hasPermission(permissions ?? inventoryPermissions.read));
+}

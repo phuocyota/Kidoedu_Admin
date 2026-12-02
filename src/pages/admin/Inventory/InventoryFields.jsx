@@ -1,6 +1,6 @@
 import { useCallback, useId, useState } from 'react';
 import AsyncSelect from 'react-select/async';
-import { FormField, RequestState } from '../../../components/admin/AdminUI';
+import { FormField, Pagination, RequestState } from '../../../components/admin/AdminUI';
 import { getInventoryStock, inventoryApi } from '../../../services/inventory';
 import { formatCalendarDate, formatQty } from './inventoryFormData';
 import { useDebounce } from '../../../hooks/useDebounce';
@@ -155,9 +155,6 @@ export function StocktakeProductPicker({ onAdd, disabled, countExtra = false }) 
 
 export function CursorNav({ pagination, nextCursor, label }) {
     if (pagination.page === 1 && !nextCursor) return null;
-    return <nav className="card-footer admin-form-actions" aria-label={label}>
-        <button type="button" className="btn btn-outline-secondary" disabled={pagination.page === 1} onClick={pagination.previous}>Trước</button>
-        <span className="text-muted">Trang {pagination.page}</span>
-        <button type="button" className="btn btn-outline-secondary" disabled={!nextCursor} onClick={() => pagination.next(nextCursor)}>Sau</button>
-    </nav>;
+    return <Pagination label={label} page={pagination.page} hasNext={Boolean(nextCursor)}
+        onPrevious={pagination.previous} onNext={() => pagination.next(nextCursor)} />;
 }

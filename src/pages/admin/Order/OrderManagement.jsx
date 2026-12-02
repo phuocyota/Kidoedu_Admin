@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from "react";
+import { Plus } from "lucide-react";
+import { EmptyState, PageHeader, Pagination, RequestState, SearchField, Toolbar } from "../../../components/admin/AdminUI";
 import api from "../../../utils/axiosClient";
 import { buildOrderCode } from "../../../utils/orderCode";
 import { parseInventoryError } from "../../../utils/inventoryHelpers";
@@ -37,7 +39,7 @@ export default function OrderManager() {
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(false);
     const [listError, setListError] = useState("");
-    const [q, setQ] = useState(""); // search local
+    const [q, setQ] = useState("");
     const [showCreate, setShowCreate] = useState(false);
     const [page, setPage] = useState(1);
     const [limit, setLimit] = useState(20);
@@ -288,56 +290,12 @@ export default function OrderManager() {
 
     /* ======================= RENDER ======================= */
     return (
-        <div className="card shadow-sm">
-            <div className="card-body">
-
-                {/* Header */}
-                <div className="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
-                    <button
-                        className="btn btn-success"
-                        onClick={() => setShowCreate(true)}
-                    >
-                        + Tạo đơn hàng
-                    </button>
-
-                    <div className="kido-order-filters">
-                        <label>Tìm kiếm
-                        <input
-                            type="search"
-                            aria-label="Tìm kiếm đơn hàng"
-                            className="form-control"
-                            placeholder="Mã đơn, khách hàng"
-                            value={q}
-                            onChange={(e) => { setQ(e.target.value); setPage(1); }}
-                        />
-                        </label>
-
-
-
-                        <label>Trạng thái đơn
-                        <select className="form-select" aria-label="Trạng thái đơn hàng"
-                            value={filters.status} onChange={(e) => updateFilter("status", e.target.value)}>
-                            <option value="">Tất cả</option>
-                            {Object.entries(orderLabels).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
-                        </select>
-                        </label>
-                        <label>Thanh toán
-                        <select
-                            aria-label="Trạng thái thanh toán"
-                            className="form-select"
-                            value={filters.paymentStatus}
-                            onChange={(e) =>
-                                updateFilter("paymentStatus", e.target.value)
-                            }
-                        >
-                            <option value="">Tất cả</option>
-                            <option value="Pending">Chờ thanh toán</option>
-                            <option value="Paid">Đã thanh toán</option>
-                            <option value="Failed">Thất bại</option>
-                            <option value="Expired">Hết hạn</option>
-                        </select>
-                        </label>
-                        <label>Từ ngày
+        <section className="admin-page">
+            <PageHeader title="Đơn hàng" eyebrow="Bán hàng / Đơn hàng"
+                description="Theo dõi đơn hàng, trạng thái xử lý và thanh toán." />
+            <div className="card">
+                <Toolbar more={<>
+                        <label className="admin-field">Từ ngày
                         <input
                             type="date"
                             aria-label="Từ ngày"
@@ -349,7 +307,7 @@ export default function OrderManager() {
                         />
                         </label>
 
-                        <label>Đến ngày
+                        <label className="admin-field">Đến ngày
                         <input
                             type="date"
                             aria-label="Đến ngày"
@@ -361,7 +319,7 @@ export default function OrderManager() {
                         />
                         </label>
 
-                        <label>Tổng tiền từ
+                        <label className="admin-field">Tổng tiền từ
                         <input
                             type="number"
                             aria-label="Tổng tiền từ"
@@ -375,7 +333,7 @@ export default function OrderManager() {
                         />
                         </label>
 
-                        <label>Tổng tiền đến
+                        <label className="admin-field">Tổng tiền đến
                         <input
                             type="number"
                             aria-label="Tổng tiền đến"
@@ -389,7 +347,7 @@ export default function OrderManager() {
                         />
                         </label>
                         <button
-                            className="btn btn-outline-secondary"
+                            type="button" className="btn btn-outline-secondary align-self-end"
                             onClick={() => {
                                 setQ("");
                                 setPage(1);
@@ -406,20 +364,46 @@ export default function OrderManager() {
                             Xóa bộ lọc
                         </button>
 
-                    </div>
-
-                </div>
+                </>}>
+                    <SearchField label="Tìm kiếm đơn hàng" placeholder="Mã đơn, khách hàng"
+                        value={q} onChange={(event) => { setQ(event.target.value); setPage(1); }} />
+                        <label className="admin-field">Trạng thái đơn
+                        <select className="form-select" aria-label="Trạng thái đơn hàng"
+                            value={filters.status} onChange={(e) => updateFilter("status", e.target.value)}>
+                            <option value="">Tất cả</option>
+                            {Object.entries(orderLabels).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
+                        </select>
+                        </label>
+                        <label className="admin-field">Thanh toán
+                        <select
+                            aria-label="Trạng thái thanh toán"
+                            className="form-select"
+                            value={filters.paymentStatus}
+                            onChange={(e) =>
+                                updateFilter("paymentStatus", e.target.value)
+                            }
+                        >
+                            <option value="">Tất cả</option>
+                            <option value="Pending">Chờ thanh toán</option>
+                            <option value="Paid">Đã thanh toán</option>
+                            <option value="Failed">Thất bại</option>
+                            <option value="Expired">Hết hạn</option>
+                        </select>
+                        </label>
+                    <button type="button" className="btn btn-accent" onClick={() => setShowCreate(true)}>
+                        <Plus size={16} /> Tạo đơn hàng
+                    </button>
+                </Toolbar>
 
                 {/* Table */}
-                <div className="table-responsive">
-                    <table className="table align-middle table-hover kido-orders-table">
+                <RequestState loading={loading} error={listError} retry={() => fetchOrders()} />
+                {!loading && !listError && <div className="table-responsive">
+                    <table className="table align-middle table-hover mb-0 kido-orders-table">
                         <thead className="table-light">
                             <tr>
                                 <th>Mã đơn</th>
                                 <th>Khách hàng</th>
-                                {/* <th>Email</th>
-                                <th>SĐT</th> */}
-                                <th>Ngày đặt</th>
+                                    <th>Ngày đặt</th>
                                 <th>Trạng thái</th>
                                 <th>Phương thức</th>
                                 <th>Thanh toán</th>
@@ -430,27 +414,8 @@ export default function OrderManager() {
                         </thead>
 
                         <tbody>
-                            {loading && (
-                                <tr>
-                                    <td colSpan={9} className="text-center py-4" role="status">
-                                        Đang tải...
-                                    </td>
-                                </tr>
-                            )}
-
-                            {!loading && listError && <tr><td colSpan={9} className="text-center py-4" role="alert">
-                                {listError} <button type="button" className="btn btn-link p-0" onClick={() => fetchOrders()}>Thử lại</button>
-                            </td></tr>}
-                            {!loading && !listError && orders.length === 0 && (
-                                <tr>
-                                    <td colSpan={9} className="text-center py-4">
-                                        Không có đơn hàng nào.
-                                    </td>
-                                </tr>
-                            )}
-
-                            {!loading && !listError &&
-                                orders.map((o) => (
+                            {orders.length === 0 && <tr><td colSpan={9}><EmptyState>Không có đơn hàng nào.</EmptyState></td></tr>}
+                            {orders.map((o) => (
                                     <tr
                                         key={o.orderId}
                                         className={ROW_STATUS_CLASS[o.status] || ""}
@@ -549,14 +514,10 @@ export default function OrderManager() {
                                 ))}
                         </tbody>
                     </table>
-                </div>
-                {!listError && meta.totalPages > 1 && <nav aria-label="Phân trang đơn hàng" className="d-flex gap-2 justify-content-end align-items-center">
-                    <button type="button" className="btn btn-outline-secondary" disabled={page <= 1}
-                        onClick={() => setPage((current) => current - 1)}>Trước</button>
-                    <span>Trang {page} / {meta.totalPages}</span>
-                    <button type="button" className="btn btn-outline-secondary" disabled={page >= meta.totalPages}
-                        onClick={() => setPage((current) => current + 1)}>Sau</button>
-                </nav>}
+                </div>}
+                {!loading && !listError && <Pagination label="Phân trang đơn hàng" page={page} pageCount={Math.max(1, meta.totalPages)}
+                    total={meta.totalItems} hasNext={page < meta.totalPages} onPrevious={() => setPage((current) => current - 1)}
+                    onNext={() => setPage((current) => current + 1)} />}
                 <OrderDetailModal
                     show={showModal}
                     onClose={closeDetail}
@@ -677,6 +638,6 @@ export default function OrderManager() {
 
                 )}
             </div >
-        </div >
+        </section>
     );
 }
