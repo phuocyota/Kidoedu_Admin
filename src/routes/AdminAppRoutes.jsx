@@ -7,6 +7,8 @@ import Dashboard from "../pages/admin/Dashboard/Dashboard";
 import AdminLayout from "../layouts/admin/Layout";
 import ProductManagement from "../pages/admin/Product/ProductManagement";
 import OrderManagement from "../pages/admin/Order/OrderManagement";
+import CustomerList from "../pages/admin/Customer/CustomerList";
+import CustomerDetail from "../pages/admin/Customer/CustomerDetail";
 import Payment from "../pages/admin/Payment";
 import ReportsAnalytics from "../pages/admin/ReportsAnalytics";
 import UserManagementPage from "../pages/admin/RolePermission/UserManagement";
@@ -61,6 +63,14 @@ export default function AppRoutes() {
 
             }>
                 <Route index element={<OrderManagement />} />
+            </Route>
+            <Route path="/customers" element={
+                <PrivateRoute allowedRoles={['ADMIN', 'STAFF']} requiredPermissions={['user.read']}>
+                    <AdminLayout title="Khách hàng" />
+                </PrivateRoute>
+            }>
+                <Route index element={<CustomerList />} />
+                <Route path=":id" element={<CustomerDetail />} />
             </Route>
             <Route path="/users" element={<AdminLayout title="Người dùng" />}>
                 <Route index element={<UserManagementPage />} />

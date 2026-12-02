@@ -84,9 +84,9 @@ export function Pagination({ label, page, pageCount, total, count, hasNext, onPr
 export function DataTable({ columns, rows, rowKey, footer, empty = 'Chưa có dữ liệu.' }) {
     return <div className="table-responsive">
         <table className="table table-hover align-middle mb-0">
-            <thead><tr>{columns.map(({ label, key }) => <th key={key} scope="col">{label}</th>)}</tr></thead>
+            <thead><tr>{columns.map(({ label, key, className }) => <th key={key} scope="col" className={className}>{label}</th>)}</tr></thead>
             <tbody>{rows.length ? rows.map((row, index) => <tr key={rowKey(row, index)}>
-                {columns.map(({ key, render }) => <td key={key}>{render ? render(row) : row[key] ?? '—'}</td>)}
+                {columns.map(({ key, render, className }) => <td key={key} className={className}>{render ? render(row) : row[key] ?? '—'}</td>)}
             </tr>) : <tr><td colSpan={columns.length}><EmptyState>{empty}</EmptyState></td></tr>}</tbody>
             {footer && <tfoot>{footer}</tfoot>}
         </table>
@@ -97,11 +97,11 @@ export function EmptyState({ children }) {
     return <div className="admin-empty"><Inbox size={22} aria-hidden="true" />{children}</div>;
 }
 
-export function RequestState({ loading, error, retry }) {
+export function RequestState({ loading, error, retry, empty }) {
     if (loading) return <div className="admin-empty" role="status">
         <span className="spinner-border spinner-border-sm" aria-hidden="true" />Đang tải…
     </div>;
-    if (!error) return null;
+    if (!error) return empty ? <EmptyState>{empty}</EmptyState> : null;
     return <div className="admin-empty admin-error" role="alert">
         <AlertCircle size={22} aria-hidden="true" />
         <span>{error}</span>
