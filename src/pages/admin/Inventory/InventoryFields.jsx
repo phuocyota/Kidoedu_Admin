@@ -24,7 +24,7 @@ export function SelectField({ label, options, placeholder, ...props }) {
     </FormField>;
 }
 
-export function VariantPicker({ product, variantId, onChange, warehouseId, disabled, required = true }) {
+export function VariantPicker({ product, variantId, onChange, warehouseId, disabled, required = true, compact = false }) {
     const productId = useId();
     const [failed, setFailed] = useState(false);
     const findProducts = useCallback(async (input) => {
@@ -39,17 +39,19 @@ export function VariantPicker({ product, variantId, onChange, warehouseId, disab
             return [];
         }
     }, []);
-    return <div className="admin-field-grid">
+    return <div className={compact ? 'admin-variant-stack' : 'admin-field-grid'}>
         <div className="admin-field">
-            <label htmlFor={productId}>Sản phẩm</label>
+            <label htmlFor={productId} className={compact ? 'visually-hidden' : undefined}>Sản phẩm</label>
             <AsyncSelect inputId={productId} defaultOptions loadOptions={findProducts} value={product}
                 classNamePrefix="admin-select" isClearable isDisabled={disabled}
                 onChange={(option) => onChange(option, '')}
                 placeholder="Tìm tên sản phẩm…" loadingMessage={() => 'Đang tải…'}
+                menuPortalTarget={compact ? document.body : undefined}
+                styles={compact ? { menuPortal: (base) => ({ ...base, zIndex: 1080 }) } : undefined}
                 noOptionsMessage={() => failed ? 'Không tải được sản phẩm. Hãy nhập lại để thử lại.' : 'Không tìm thấy sản phẩm'} />
         </div>
-        <FormField label="SKU / Biến thể">
-            <select className="form-select" value={variantId} disabled={disabled || !product} required={required}
+        <FormField label={compact ? <span className="visually-hidden">SKU / Biến thể</span> : 'SKU / Biến thể'}>
+            <select className={`form-select${compact ? ' form-select-sm' : ''}`} value={variantId} disabled={disabled || !product} required={required}
                 onChange={(event) => onChange(product, event.target.value)}>
                 <option value="">Chọn biến thể</option>
                 {product?.variants.map((variant) => {
@@ -82,11 +84,11 @@ export function AvailableBatchStock({ variantId, warehouseId, onHand, trackingTy
     </div>;
 }
 
-export function BatchField({ variantId, warehouseId, value, onChange }) {
+export function BatchField({ variantId, warehouseId, value, onChange, compact = false }) {
     const query = useWarehouseBatches(variantId, warehouseId);
     const batches = query.batches.filter((row) => row.platform_batch_id);
     return <div>
-        <FormField label="Lô xuất">
+        <FormField label={compact ? <span className="visually-hidden">Lô xuất</span> : 'Lô xuất'}>
             <select className="form-select" value={value} onChange={(event) => onChange(event.target.value)}
                 disabled={!warehouseId || !variantId || query.loading}>
                 <option value="">Tự động (FIFO/FEFO)</option>

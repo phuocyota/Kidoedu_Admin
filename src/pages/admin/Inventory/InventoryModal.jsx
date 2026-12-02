@@ -3,7 +3,7 @@ import SupplierCreateModal from './SupplierCreateModal';
 import { getInventoryStock, inventoryApi } from '../../../services/inventory';
 import { FormField, RequestState } from '../../../components/admin/AdminUI';
 import { AvailableBatchStock, BatchField, SelectField, VariantPicker, WarehouseField } from './InventoryFields';
-import { adjustmentReasons, documentForms, formatCost, issueTypes } from './inventoryFormData';
+import { adjustmentReasons, documentForms, formatCost, formatQty, issueTypes } from './inventoryFormData';
 import { useLegacyInventory } from './InventoryPlatform';
 import { useDocumentKey, useInventoryAction, useInventoryQuery } from './inventoryHooks';
 
@@ -90,90 +90,165 @@ export default function InventoryModal({ warehouseId: initialWarehouse, kind, wa
         }
     };
 
-    const form = <form className={inline ? 'card' : 'modal-content'} onSubmit={save} aria-labelledby={titleId}>
-        <div className={inline ? 'visually-hidden' : 'modal-header'}>
-            <h2 className="modal-title fs-5" id={titleId}>{documentForms[kind].title}</h2>
-            {!inline && <button type="button" className="btn-close" aria-label="Đóng" disabled={action.pending} onClick={onClose} />}
-        </div>
-        <div className={inline ? 'card-body admin-form-body' : 'modal-body'}>
-            <fieldset disabled={action.pending}>
-                <div className="admin-field-grid mb-3">
-                    <WarehouseField label={transfer ? 'Kho nguồn' : 'Kho'} warehouses={warehouses} value={warehouseId}
-                        onChange={(event) => changeWarehouse(event.target.value)} required />
-                    {transfer && <WarehouseField label="Kho đích" warehouses={warehouses.filter((row) => Number(row.warehouseId) !== Number(warehouseId))}
-                        value={target} onChange={(event) => setTarget(event.target.value)} required />}
-                    {issue && !legacy && <SelectField label="Loại xuất kho" options={issueTypes} value={issueType} onChange={(event) => setIssueType(event.target.value)} />}
-                    {adjustment && <SelectField label="Lý do điều chỉnh" options={adjustmentReasons} placeholder="Chọn lý do"
-                        value={reasonCode} onChange={(event) => setReasonCode(event.target.value)} required />}
-                    {receipt && <div>
-                        <div className="admin-picker">
-                            <FormField label="Nhà cung cấp">
-                                <select className="form-select" value={supplierId} onChange={(event) => setSupplierId(event.target.value)}>
-                                    <option value="">Không chọn</option>
-                                    {supplierList.map((supplier) => <option key={supplier.supplierId} value={supplier.supplierId}>{supplier.supplierName}</option>)}
-                                </select>
-                            </FormField>
-                            <button type="button" className="btn btn-outline-primary" onClick={() => setShowSupplier(true)}>Thêm nhà cung cấp</button>
-                        </div>
-                        <RequestState loading={suppliers.loading} error={suppliers.error} retry={suppliers.retry} />
-                    </div>}
-                </div>
-                <FormField label="Ghi chú" className="mb-3">
-                    <textarea className="form-control" rows={2} value={note} onChange={(event) => setNote(event.target.value)} />
-                </FormField>
-                {lines.map((line, index) => {
-                    const variant = getVariant(line);
-                    return <fieldset className="admin-form-line" key={line.id}>
-                        <legend>Sản phẩm {index + 1}</legend>
-                        <VariantPicker product={line.product} variantId={line.variantId} warehouseId={warehouseId} disabled={action.pending}
-                            onChange={(product, variantId) => changeLine(line.id, { product, variantId, batchId: '' })} />
-                        <div className="admin-field-grid mt-2">
-                            {adjustment && <SelectField label="Hướng điều chỉnh" options={{ IN: 'Tăng', OUT: 'Giảm' }} value={line.direction}
-                                onChange={(event) => changeLine(line.id, { direction: event.target.value, batchId: '' })} />}
-                            <FormField label="Số lượng">
-                                <input className="form-control" type="number" min={1} step={1} required value={line.quantity}
-                                    onChange={(event) => changeLine(line.id, { quantity: event.target.value })} />
-                            </FormField>
-                            {transfer && variant && warehouseId && <AvailableBatchStock variantId={line.variantId} warehouseId={warehouseId}
-                                onHand={getInventoryStock(variant, warehouseId)} trackingType={variant.trackingType} />}
-                            {receipt && <FormField label="Đơn giá (₫)">
-                                <input className="form-control" type="number" min={0} step="0.01" required value={line.unitCost}
-                                    onChange={(event) => changeLine(line.id, { unitCost: event.target.value })} />
-                            </FormField>}
-                            {!legacy && (issue || (adjustment && line.direction === 'OUT')) && <BatchField variantId={line.variantId} warehouseId={warehouseId}
-                                value={line.batchId} onChange={(batchId) => changeLine(line.id, { batchId })} />}
-                        </div>
-                        {receipt && !legacy && <div className="admin-field-grid admin-field-grid--three mt-2">
-                            <FormField label="Số lô">
-                                <input className="form-control" value={line.batchNumber} placeholder="Tự cấp nếu để trống"
-                                    onChange={(event) => changeLine(line.id, { batchNumber: event.target.value })} />
-                            </FormField>
-                            <FormField label="Ngày sản xuất">
-                                <input className="form-control" type="date" max={line.expiresOn || undefined} value={line.manufacturedOn}
-                                    onChange={(event) => changeLine(line.id, { manufacturedOn: event.target.value })} />
-                            </FormField>
-                            <FormField label="Hạn sử dụng">
-                                <input className="form-control" type="date" min={line.manufacturedOn || undefined} value={line.expiresOn}
-                                    onChange={(event) => changeLine(line.id, { expiresOn: event.target.value })} />
-                            </FormField>
-                        </div>}
-                        {lines.length > 1 && <button className="btn btn-outline-danger btn-sm mt-3" type="button" aria-label={`Xóa dòng ${index + 1}`}
-                            onClick={() => setLines((current) => current.filter((item) => item.id !== line.id))}>Xóa dòng</button>}
-                    </fieldset>;
-                })}
-                <button type="button" className="btn btn-outline-primary" onClick={() => {
-                    const id = nextId.current++;
-                    setLines((current) => [...current, newRow(id)]);
-                }}><i className="bi bi-plus-lg me-2" aria-hidden="true" />Thêm dòng</button>
-            </fieldset>
-            {action.error && <div className="mt-3"><RequestState error={action.error} /></div>}
-            {receipt && <p className="text-end fw-bold mt-3 mb-0">Tổng tiền {formatCost(total)}</p>}
-        </div>
-        <div className={inline ? 'card-footer admin-form-actions' : 'modal-footer'}>
+    const totalQty = lines.reduce((sum, line) => sum + (Number(line.quantity) || 0), 0);
+    const removeLine = (id) => setLines((current) => current.filter((item) => item.id !== id));
+    const addLine = () => {
+        const id = nextId.current++;
+        setLines((current) => [...current, newRow(id)]);
+    };
+    const withBatch = !legacy && (issue || adjustment);
+    const columns = [
+        'Sản phẩm',
+        ...(adjustment ? ['Hướng'] : []),
+        'Số lượng',
+        ...(receipt ? ['Đơn giá (₫)', 'Thành tiền'] : []),
+        ...(withBatch ? ['Lô xuất'] : []),
+        ...(transfer ? ['Tồn kho nguồn'] : []),
+    ];
+
+    const infoFields = <div className="admin-doc-fields">
+        <WarehouseField label={transfer ? 'Kho nguồn' : 'Kho'} warehouses={warehouses} value={warehouseId}
+            onChange={(event) => changeWarehouse(event.target.value)} required />
+        {transfer && <WarehouseField label="Kho đích" warehouses={warehouses.filter((row) => Number(row.warehouseId) !== Number(warehouseId))}
+            value={target} onChange={(event) => setTarget(event.target.value)} required />}
+        {issue && !legacy && <SelectField label="Loại xuất kho" options={issueTypes} value={issueType} onChange={(event) => setIssueType(event.target.value)} />}
+        {adjustment && <SelectField label="Lý do điều chỉnh" options={adjustmentReasons} placeholder="Chọn lý do"
+            value={reasonCode} onChange={(event) => setReasonCode(event.target.value)} required />}
+        {receipt && <div className="admin-field">
+            <div className="d-flex justify-content-between align-items-center">
+                <label htmlFor={`${titleId}-supplier`}>Nhà cung cấp</label>
+                <button type="button" className="btn btn-link btn-sm p-0" onClick={() => setShowSupplier(true)}>
+                    <i className="bi bi-plus-lg me-1" aria-hidden="true" />Thêm mới
+                </button>
+            </div>
+            <select id={`${titleId}-supplier`} className="form-select" value={supplierId} onChange={(event) => setSupplierId(event.target.value)}>
+                <option value="">Không chọn</option>
+                {supplierList.map((supplier) => <option key={supplier.supplierId} value={supplier.supplierId}>{supplier.supplierName}</option>)}
+            </select>
+            <RequestState loading={suppliers.loading} error={suppliers.error} retry={suppliers.retry} />
+        </div>}
+        <FormField label="Ghi chú">
+            <textarea className="form-control" rows={3} value={note} placeholder="Không bắt buộc"
+                onChange={(event) => setNote(event.target.value)} />
+        </FormField>
+    </div>;
+
+    const summary = <div className="admin-doc-summary">
+        <dl>
+            <div><dt>Số dòng</dt><dd>{lines.length}</dd></div>
+            <div><dt>Tổng số lượng</dt><dd>{formatQty(totalQty)}</dd></div>
+            {receipt && <div className="admin-doc-total"><dt>Tổng tiền</dt><dd>{formatCost(total)}</dd></div>}
+        </dl>
+        {action.error && <RequestState error={action.error} />}
+        <div className="admin-form-actions">
             {!inline && <button type="button" className="btn btn-outline-secondary" disabled={action.pending} onClick={onClose}>Huỷ</button>}
-            <button type="submit" className="btn btn-primary" disabled={action.pending}>{action.pending ? 'Đang lưu…' : 'Lưu phiếu'}</button>
+            <button type="submit" className={`btn btn-primary${inline ? ' w-100' : ''}`} disabled={action.pending}>
+                {action.pending ? 'Đang lưu…' : 'Lưu phiếu'}
+            </button>
         </div>
-    </form>;
+    </div>;
+
+    const lineList = <div className={`admin-lines admin-lines--${kind}${withBatch ? ' admin-lines--batch' : ''}`}>
+        <div className="admin-line admin-line--head" aria-hidden="true">
+            <span>#</span>{columns.map((name) => <span key={name}>{name}</span>)}<span />
+        </div>
+        {lines.map((line, index) => {
+            const variant = getVariant(line);
+            const lineTotal = Number(line.quantity) * Number(line.unitCost);
+            const hasBatchInfo = Boolean(line.batchNumber || line.manufacturedOn || line.expiresOn);
+            return <div className="admin-line" role="group" aria-label={`Dòng ${index + 1}`} key={line.id}>
+                <span className="admin-line-no">{index + 1}</span>
+                <div className="admin-line-product">
+                    <VariantPicker compact product={line.product} variantId={line.variantId} warehouseId={warehouseId} disabled={action.pending}
+                        onChange={(product, variantId) => changeLine(line.id, { product, variantId, batchId: '' })} />
+                </div>
+                {adjustment && <label className="admin-line-cell">
+                    <span className="admin-line-label">Hướng</span>
+                    <select className="form-select" value={line.direction}
+                        onChange={(event) => changeLine(line.id, { direction: event.target.value, batchId: '' })}>
+                        <option value="IN">Tăng</option><option value="OUT">Giảm</option>
+                    </select>
+                </label>}
+                <label className="admin-line-cell">
+                    <span className="admin-line-label">Số lượng</span>
+                    <input className="form-control text-end" type="number" min={1} step={1} required value={line.quantity}
+                        onChange={(event) => changeLine(line.id, { quantity: event.target.value })} />
+                </label>
+                {receipt && <label className="admin-line-cell">
+                    <span className="admin-line-label">Đơn giá (₫)</span>
+                    <input className="form-control text-end" type="number" min={0} step="1000" required value={line.unitCost} placeholder="0"
+                        onChange={(event) => changeLine(line.id, { unitCost: event.target.value })} />
+                </label>}
+                {receipt && <div className="admin-line-cell admin-line-amount">
+                    <span className="admin-line-label">Thành tiền</span>
+                    <strong>{Number.isFinite(lineTotal) ? formatCost(lineTotal) : '—'}</strong>
+                </div>}
+                {withBatch && <div className="admin-line-cell">
+                    {(issue || line.direction === 'OUT')
+                        ? <BatchField compact variantId={line.variantId} warehouseId={warehouseId}
+                            value={line.batchId} onChange={(batchId) => changeLine(line.id, { batchId })} />
+                        : <span className="text-muted small">Tạo lô mới</span>}
+                </div>}
+                {transfer && <div className="admin-line-cell small">
+                    {variant && warehouseId
+                        ? <AvailableBatchStock variantId={line.variantId} warehouseId={warehouseId}
+                            onHand={getInventoryStock(variant, warehouseId)} trackingType={variant.trackingType} />
+                        : <span className="text-muted">—</span>}
+                </div>}
+                <button type="button" className="btn btn-icon admin-line-remove" disabled={lines.length === 1}
+                    aria-label={`Xóa dòng ${index + 1}`} title="Xóa dòng" onClick={() => removeLine(line.id)}>
+                    <i className="bi bi-trash3" aria-hidden="true" />
+                </button>
+                {receipt && !legacy && <details className="admin-line-extra" open={hasBatchInfo || undefined}>
+                    <summary>Số lô, NSX, HSD <span className="text-muted fw-normal">(tuỳ chọn)</span></summary>
+                    <div className="admin-field-grid admin-field-grid--three">
+                        <FormField label="Số lô">
+                            <input className="form-control form-control-sm" value={line.batchNumber} placeholder="Tự cấp nếu để trống"
+                                onChange={(event) => changeLine(line.id, { batchNumber: event.target.value })} />
+                        </FormField>
+                        <FormField label="Ngày sản xuất">
+                            <input className="form-control form-control-sm" type="date" max={line.expiresOn || undefined} value={line.manufacturedOn}
+                                onChange={(event) => changeLine(line.id, { manufacturedOn: event.target.value })} />
+                        </FormField>
+                        <FormField label="Hạn sử dụng">
+                            <input className="form-control form-control-sm" type="date" min={line.manufacturedOn || undefined} value={line.expiresOn}
+                                onChange={(event) => changeLine(line.id, { expiresOn: event.target.value })} />
+                        </FormField>
+                    </div>
+                </details>}
+            </div>;
+        })}
+        <button type="button" className="btn btn-outline-primary admin-lines-add" onClick={addLine}>
+            <i className="bi bi-plus-lg me-2" aria-hidden="true" />Thêm sản phẩm
+        </button>
+    </div>;
+
+    const form = inline
+        ? <form className="admin-doc-layout" onSubmit={save} aria-labelledby={titleId}>
+            <h2 className="visually-hidden" id={titleId}>{documentForms[kind].title}</h2>
+            <aside className="card admin-doc-aside">
+                <div className="card-header fw-semibold">Thông tin phiếu</div>
+                <fieldset className="card-body" disabled={action.pending}>{infoFields}</fieldset>
+            </aside>
+            <div className="card admin-doc-summary-card"><div className="card-body">{summary}</div></div>
+            <div className="card admin-doc-main">
+                <div className="card-header d-flex justify-content-between align-items-center">
+                    <span className="fw-semibold">Sản phẩm</span>
+                    <span className="text-muted small ms-auto">{lines.length} dòng</span>
+                </div>
+                <fieldset className="card-body" disabled={action.pending}>{lineList}</fieldset>
+            </div>
+        </form>
+        : <form className="modal-content" onSubmit={save} aria-labelledby={titleId}>
+            <div className="modal-header">
+                <h2 className="modal-title fs-5" id={titleId}>{documentForms[kind].title}</h2>
+                <button type="button" className="btn-close" aria-label="Đóng" disabled={action.pending} onClick={onClose} />
+            </div>
+            <div className="modal-body">
+                <fieldset disabled={action.pending}>{infoFields}<hr />{lineList}</fieldset>
+            </div>
+            <div className="modal-footer d-block">{summary}</div>
+        </form>;
 
     return <>
         {inline ? form : <div className="modal d-block admin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby={titleId}>
