@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import axios from "axios";
+import api from "../../../utils/axiosClient";
 import {
     ThemeProvider,
     createTheme,
@@ -168,7 +168,7 @@ export default function SystemSettingsDashboard() {
     const load = async () => {
         setLoading(true);
         try {
-            const res = await axios.get(`${process.env.REACT_APP_API_URL}/settings`);
+            const res = await api.get('/settings');
             setSettings(res.data);
         } catch (err) {
             console.error(err);
@@ -186,7 +186,7 @@ export default function SystemSettingsDashboard() {
         setToast({ type: "info", text: `Đang lưu ${key}...` });
 
         try {
-            await axios.put(`${process.env.REACT_APP_API_URL}/settings/${encodeURIComponent(key)}`, { value });
+            await api.put(`/settings/${encodeURIComponent(key)}`, { value });
             setSettings(prev => prev.map(s => (s.key === key ? { ...s, value } : s)));
             setToast({ type: "success", text: `Đã lưu ${key}` });
             return true;
