@@ -14,6 +14,7 @@ import ReportsAnalytics from "../pages/admin/ReportsAnalytics";
 import UserManagementPage from "../pages/admin/RolePermission/UserManagement";
 import SystemSettings from "../pages/admin/SystemSettings/SystemSettings";
 import Shipping from "../pages/admin/Shipping";
+import Guide from "../pages/admin/Guide/Guide";
 import CouponManagement from "../pages/admin/Coupon/CouponManagement";
 import PrivateRoute from "./PrivateRoute";
 import InventoryManager from "../pages/admin/Inventory/InventoryManager";
@@ -86,6 +87,13 @@ export default function AppRoutes() {
             </Route>
             <Route path="/shipping" element={<AdminLayout title="Vận chuyển" />}>
                 <Route index element={<Shipping />} />
+            </Route>
+            <Route path="/huong-dan" element={
+                <PrivateRoute allowedRoles={['ADMIN', 'STAFF']}>
+                    <AdminLayout title="Hướng dẫn" />
+                </PrivateRoute>
+            }>
+                <Route index element={<Guide />} />
             </Route>
             <Route path="/settings" element={<AdminLayout title="Cài đặt" />}>
                 <Route index element={<SystemSettings />} />

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
-    BarChart3, ChevronDown, CreditCard, Images, LayoutDashboard, MessageSquare,
+    BarChart3, BookOpen, ChevronDown, CreditCard, Images, LayoutDashboard, MessageSquare,
     Package, Settings, ShoppingBag, TicketPercent, Truck, UserRound, Users, Warehouse,
 } from 'lucide-react';
 import { hasPermission } from '../../utils/permission';
@@ -30,6 +30,7 @@ const sections = [
     [
         { path: '/users', icon: Users, label: 'Người dùng', permission: 'user.read' },
         { path: '/settings', icon: Settings, label: 'Cài đặt', permission: 'system.read' },
+        { path: '/huong-dan', icon: BookOpen, label: 'Hướng dẫn' },
     ],
 ];
 

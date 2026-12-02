@@ -1,0 +1,30 @@
+.kido-guide-toc { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; }
+.kido-guide-chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+    border: 1px solid var(--kido-line, #dbe3ea); border-radius: 999px;
+    font-size: .86rem; color: inherit; text-decoration: none; background: #fff;
+}
+.kido-guide-chip:hover { border-color: #1d4ed8; color: #1d4ed8; }
+.kido-guide-section { padding: 18px 20px; margin-top: 14px; scroll-margin-top: 80px; }
+.kido-guide-section-head { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 10px; }
+.kido-guide-section-head h2 { font-size: 1.1rem; font-weight: 700; margin: 0 0 2px; }
+.kido-guide-section-head p { margin: 0; color: #5b6b7a; }
+.kido-guide-icon {
+    flex: none; display: grid; place-items: center; width: 40px; height: 40px;
+    border-radius: 10px; color: #1d4ed8; background: #dbeafe;
+}
+.kido-guide-locked { display: inline-flex; align-items: center; gap: 4px; font-size: .82rem; color: #8a5a00; white-space: nowrap; }
+.kido-guide-steps { margin: 0; padding-left: 1.3rem; }
+.kido-guide-steps li { margin-bottom: 6px; line-height: 1.55; }
+.kido-guide-tips { margin-top: 12px; padding: 10px 14px; border-left: 3px solid #b45309; border-radius: 6px; background: #fef3c7; }
+.kido-guide-tips ul { margin: 4px 0 0; padding-left: 1.1rem; }
+.kido-guide-flow { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 4px 0 14px; counter-reset: flow; }
+.kido-guide-flow li {
+    counter-increment: flow; flex: 1 1 150px; display: flex; flex-direction: column; gap: 2px;
+    padding: 8px 12px; border: 1px solid var(--kido-line, #dbe3ea); border-radius: 8px; background: #f8fafc; font-size: .88rem;
+}
+.kido-guide-flow li strong::before { content: counter(flow) ". "; color: #1d4ed8; }
+.kido-guide-flow li span { color: #5b6b7a; }
+@media (max-width: 576px) {
+    .kido-guide-section-head { flex-wrap: wrap; }
+}
