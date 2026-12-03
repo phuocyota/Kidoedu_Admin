@@ -12,6 +12,12 @@ export const getWarehouses = async (signal) => {
     return res.data;
 };
 
+// OVERVIEW: số dư, biến động, cảnh báo (BE /warehouses/overview)
+export const getWarehouseOverview = async (params, signal) => {
+    const res = await api.get("/warehouses/overview", { params, signal });
+    return res.data;
+};
+
 // GET ONE
 export const getWarehouseById = async (id) => {
     const res = await api.get(`/warehouses/${id}`);

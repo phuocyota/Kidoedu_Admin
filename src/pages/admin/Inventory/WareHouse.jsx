@@ -2,11 +2,19 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Plus, RefreshCw, Warehouse } from 'lucide-react';
 import { EmptyState, PageHeader, RequestState, StatCard } from '../../../components/admin/AdminUI';
 import { Link } from 'react-router-dom';
-import { createWarehouse, deleteWarehouse, getWarehouses, updateWarehouse } from '../../../services/warehouse';
+import { createWarehouse, deleteWarehouse, getWarehouseOverview, getWarehouses, updateWarehouse } from '../../../services/warehouse';
+import WarehouseOverviewDashboard from './WarehouseOverviewDashboard';
 import './css/InventoryManager.css';
+import './css/WarehouseOverview.css';
 
 const emptyForm = { warehouseName: '', warehouseCode: '', address: '' };
 const labels = { warehouseName: 'Tên kho', warehouseCode: 'Mã kho', address: 'Địa chỉ' };
+const businessDay = (offset = 0) => {
+    const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
+    const day = new Date(`${today}T00:00:00Z`);
+    day.setUTCDate(day.getUTCDate() + offset);
+    return day.toISOString().slice(0, 10);
+};
 const errorMessage = (error, fallback) => error.response?.status === 409 ? 'Mã kho đã được sử dụng.' : fallback;
 
 export default function WarehouseList() {
@@ -19,6 +27,12 @@ export default function WarehouseList() {
     const [formError, setFormError] = useState('');
     const [pending, setPending] = useState(false);
     const dialog = useRef(null);
+    const [days, setDays] = useState(30);
+    const [scope, setScope] = useState('');
+    const [overview, setOverview] = useState(null);
+    const [overviewLoading, setOverviewLoading] = useState(true);
+    const [overviewError, setOverviewError] = useState('');
+    const [overviewVersion, setOverviewVersion] = useState(0);
     const editing = action?.type === 'edit';
     const deleting = action?.type === 'delete';
     const title = deleting ? 'Xóa kho' : editing ? 'Chỉnh sửa kho' : 'Tạo kho';
@@ -41,6 +55,24 @@ export default function WarehouseList() {
         load(controller.signal);
         return () => controller.abort();
     }, [load]);
+
+    useEffect(() => {
+        const controller = new AbortController();
+        setOverviewLoading(true);
+        setOverviewError('');
+        getWarehouseOverview({ from: businessDay(1 - days), to: businessDay(), warehouseId: scope || undefined }, controller.signal)
+            .then((data) => setOverview(data))
+            .catch((error) => {
+                if (!controller.signal.aborted) setOverviewError(error.response?.data?.message || 'Không tải được số liệu tổng quan kho.');
+            })
+            .finally(() => { if (!controller.signal.aborted) setOverviewLoading(false); });
+        return () => controller.abort();
+    }, [days, scope, overviewVersion]);
+
+    const refreshAll = () => {
+        load();
+        setOverviewVersion((value) => value + 1);
+    };
 
     useEffect(() => {
         if (action && !dialog.current.open) dialog.current.showModal();
@@ -69,6 +101,7 @@ export default function WarehouseList() {
             dialog.current.close();
             setNotice(deleting ? 'Đã xóa kho.' : editing ? 'Đã cập nhật kho.' : 'Đã tạo kho.');
             await load();
+            setOverviewVersion((value) => value + 1);
         } catch (error) {
             setFormError(errorMessage(error, deleting ? 'Không thể xóa kho. Hãy kiểm tra phiếu kho và tồn kho liên quan.' : 'Không thể lưu kho. Vui lòng thử lại.'));
         } finally {
@@ -78,12 +111,29 @@ export default function WarehouseList() {
 
     return (
         <section className="admin-page">
-            <PageHeader title="Tổng quan kho" description="Quản lý danh sách kho và mở tồn kho theo từng địa điểm."
+            <PageHeader title="Tổng quan kho" description="Số dư hiện tại, biến động nhập xuất và cảnh báo của kho."
                 actions={<>
-                    <button type="button" className="btn btn-outline-secondary" onClick={() => load()} disabled={loading}><RefreshCw size={16} /> Làm mới</button>
+                    <select className="form-select w-auto" aria-label="Phạm vi kho" value={scope} onChange={(event) => setScope(event.target.value)}>
+                        <option value="">Tất cả kho</option>
+                        {warehouses.map((warehouse) => <option key={warehouse.warehouseId} value={warehouse.warehouseId}>{warehouse.warehouseName}</option>)}
+                    </select>
+                    <select className="form-select w-auto" aria-label="Khoảng thời gian biểu đồ" value={days} onChange={(event) => setDays(Number(event.target.value))}>
+                        <option value={7}>7 ngày</option>
+                        <option value={30}>30 ngày</option>
+                        <option value={90}>90 ngày</option>
+                    </select>
+                    <button type="button" className="btn btn-outline-secondary" onClick={refreshAll} disabled={loading || overviewLoading}><RefreshCw size={16} /> Làm mới</button>
                     <button type="button" className="btn btn-accent" onClick={() => open('create')}><Plus size={16} /> Tạo kho</button>
                 </>} />
             {notice && <div className="alert alert-success" role="status">{notice}</div>}
+            {overview
+                ? <div aria-busy={overviewLoading} className={overviewLoading ? 'warehouse-refreshing' : undefined}>
+                    <WarehouseOverviewDashboard data={overview} />
+                </div>
+                : <div className="card mb-3"><RequestState loading={overviewLoading} error={overviewError}
+                    retry={() => setOverviewVersion((value) => value + 1)} /></div>}
+            {overview && overviewError && <div className="alert alert-warning mt-2" role="alert">{overviewError}</div>}
+            <h2 className="h5 mt-4 mb-3">Danh sách kho</h2>
             {(loading || listError) && <div className="card"><RequestState loading={loading} error={listError} retry={() => load()} /></div>}
             {!loading && !listError && <div className="admin-stat-grid mb-3">
                 <StatCard icon={Warehouse} tone="blue" label="Tổng số kho" value={warehouses.length.toLocaleString('vi-VN')} />
