@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import api from "../../../utils/axiosClient";
 import ProductImages from "../../../components/admin/FormEdit/ProductImages";
 import RichTextEditor from "../../../components/admin/RichTextEditor";
-import Category from "../../../components/admin/Categories/Category";
+import CategorySelect from "../../../components/admin/Categories/CategorySelect";
 import ProductOptionsSection from "../../../components/admin/ProductOptions/ProductOptionsSection";
 import {
     buildDetailsPayload,
@@ -145,7 +145,7 @@ export default function ModalEditProduct({
         const formData = new FormData();
         // === 1. Thông tin cơ bản ===
         formData.append("productName", (form.productName || "").trim());
-        formData.append("category_id", categoryId ? String(categoryId) : "");
+        if (categoryId) formData.append("category_id", String(categoryId));
         formData.append("price", String(Number(price) || 0));
         formData.append("origin", (origin || "").trim());
         formData.append("status", String(statusEdu));
@@ -365,9 +365,10 @@ export default function ModalEditProduct({
                             <div className="col-lg-4 col-md-12">
                                 <ProductImages form={form} setForm={setForm} />
                                 <div className="mb-3">
-                                    <Category
-                                        categoryId={categoryId}
+                                    <CategorySelect
+                                        value={categoryId}
                                         onChange={setCategoryId}
+                                        disabled={isLoading}
                                     />
                                 </div>
                                 {hasPermission(["product.status"]) && (

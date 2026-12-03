@@ -2,7 +2,7 @@ import axios from "axios";
 import React, { useEffect, useMemo, useState } from "react";
 import CategoryItem from "./CategoryItem";
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
-export default function Category({ onChange }) {
+export default function Category({ onChange, onChanged }) {
   const [categories, setCategories] = useState([]);
   const [categoryName, setCategoryName] = useState("");
   const [parentId, setParentId] = useState(null);
@@ -51,6 +51,7 @@ export default function Category({ onChange }) {
     try {
       await axios.delete(`${process.env.REACT_APP_API_URL}/categories/${id}`);
       await fetchRoots();
+      onChanged?.();
     } catch (error) {
       console.error(error);
       alert("Không thể xoá danh mục!");
@@ -91,6 +92,7 @@ export default function Category({ onChange }) {
 
       setCategoryName("");
       setParentId(null);
+      onChanged?.();
     } catch (err) {
       console.error(err);
       alert("Thêm danh mục thất bại!");
@@ -106,6 +108,7 @@ export default function Category({ onChange }) {
       });
 
       await fetchRoots();
+      onChanged?.();
     } catch (err) {
       console.error(err);
       alert("Cập nhật danh mục thất bại!");
@@ -245,7 +248,7 @@ export default function Category({ onChange }) {
             >
               <option value="">— Không chọn —</option>
               {categories.map((p) => (
-                <option key={p.categoryId} value={p.categoryId}>
+                <option key={p.category_id} value={p.category_id}>
                   {p.categoryName}
                 </option>
               ))}

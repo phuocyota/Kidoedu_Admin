@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Modal } from "bootstrap/dist/js/bootstrap.bundle.min.js";
 import axios from "axios";
 
-import Category from "../../../components/admin/Categories/Category";
+import CategorySelect from "../../../components/admin/Categories/CategorySelect";
 import ProductImages from "../../../components/admin/FormEdit/ProductImages";
 import RichTextEditor from "../../../components/admin/RichTextEditor";
 import ProductOptionsSection from "../../../components/admin/ProductOptions/ProductOptionsSection";
@@ -247,7 +247,7 @@ export default function FormCreate({ onProductAdded }) {
                                     <ProductImages form={form} setForm={setForm} />
 
                                     <div className="mb-3">
-                                        <Category onChange={setCategoryId} />
+                                        <CategorySelect value={categoryId} onChange={setCategoryId} disabled={isSaving} />
                                     </div>
 
 
