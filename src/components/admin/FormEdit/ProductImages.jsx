@@ -1,10 +1,13 @@
 import React, { useRef, useState } from 'react';
-import Slider from 'react-slick';
+import SlickSlider from 'react-slick';
 import useImageDrop, { IMAGE_ACCEPT } from './useImageDrop';
 
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
 import '../css/Image.css';
+
+// react-slick là CJS; vì package "type": "module" nên default import có thể trả về cả object exports
+const Slider = SlickSlider.default ?? SlickSlider;
 
 const resolveImageUrl = (src = '') => {
     if (/^(data:|blob:|https?:\/\/)/i.test(src)) return src;
