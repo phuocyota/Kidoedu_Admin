@@ -135,7 +135,7 @@ export default function ModalEditProduct({
         if (!product?.productId || isLoading) return;
         setError("");
         if (!form.productName.trim()) return setError("Hãy nhập tên sản phẩm.");
-        if (optionsStatus !== "ready") return setError("Chưa tải xong biến thể của sản phẩm.");
+        if (optionsStatus !== "ready") return setError("Chưa tải xong option của sản phẩm.");
         const optionsError = validateOptionsState(optionsState);
         if (optionsError) return setError(optionsError);
         const auth = getAuthInfo();
@@ -202,7 +202,7 @@ export default function ModalEditProduct({
             onUpdated?.(res.data?.data ?? res.data);
             if (failed.length) {
                 loadOptions();
-                setError(`Đã lưu sản phẩm nhưng không xoá được ${failed.length} biến thể. Vui lòng thử lại.`);
+                setError(`Đã lưu sản phẩm nhưng không xoá được ${failed.length} option. Vui lòng thử lại.`);
                 return;
             }
             document.getElementById("btnCloseModalEdit")?.click();
@@ -342,11 +342,11 @@ export default function ModalEditProduct({
                                 <hr />
 
                                 <div className="mb-3">
-                                    <div className="form-label">Phân loại &amp; giá bán</div>
-                                    {optionsStatus === "loading" && <p className="text-muted small">Đang tải biến thể…</p>}
+                                    <div className="form-label">Đơn vị tính, option &amp; giá bán</div>
+                                    {optionsStatus === "loading" && <p className="text-muted small">Đang tải option…</p>}
                                     {optionsStatus === "error" && (
                                         <p className="text-danger small" role="alert">
-                                            Không tải được biến thể.{" "}
+                                            Không tải được option.{" "}
                                             <button type="button" className="btn btn-link btn-sm p-0 align-baseline" onClick={loadOptions}>Thử lại</button>
                                         </p>
                                     )}
@@ -380,12 +380,14 @@ export default function ModalEditProduct({
                                 )}
 
                                 <div className="mb-3 text-start">
-                                    <label className="form-label">
-                                        Xuất xứ
+                                    <label className="form-label" htmlFor="edit-product-highlight">
+                                        Highlight
                                     </label>
                                     <input
+                                        id="edit-product-highlight"
                                         type="text"
                                         className="form-control"
+                                        placeholder="VD: Hàng chính hãng, bảo hành 12 tháng"
                                         value={origin}
                                         onChange={(e) =>
                                             setOrigin(e.target.value)

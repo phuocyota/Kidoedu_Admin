@@ -21,7 +21,7 @@ function BatchStatus({ batch }) {
 
 const searchColumns = [
     { key: 'batchNumber', label: 'Số lô', render: (row) => <Link className="fw-semibold" to={batchUrl(row.id)}>{row.batchNumber}</Link> },
-    { key: 'productName', label: 'Sản phẩm' }, { key: 'detailName', label: 'Biến thể' },
+    { key: 'productName', label: 'Sản phẩm' }, { key: 'detailName', label: 'Option' },
     { key: 'expiresOn', label: 'Hạn sử dụng', render: (row) => formatCalendarDate(row.expiresOn) },
     { key: 'status', label: 'Trạng thái', render: (row) => <BatchStatus batch={row} /> },
     { key: 'onHand', label: 'Tồn kho', render: (row) => formatQty(row.onHand) },

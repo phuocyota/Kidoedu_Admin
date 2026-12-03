@@ -65,7 +65,7 @@ const SECTIONS = [
         summary: 'Thêm, sửa, ẩn/hiện sản phẩm trên website.',
         steps: [
             'Tìm sản phẩm theo tên; lọc theo danh mục, trạng thái, khoảng giá hoặc người tạo.',
-            'Bấm thêm sản phẩm: nhập tên, danh mục, mô tả ngắn, mô tả dài, xuất xứ, hướng dẫn sử dụng, lưu ý và ít nhất 1 biến thể (giá, thuộc tính).',
+            'Bấm thêm sản phẩm: chỉ cần nhập tên, mô tả ngắn và chọn đơn vị tính. Có thể thêm danh mục, highlight, ảnh, giá và các nhóm option (Màu sắc, Kích thước…) để bán theo từng loại.',
             'Đánh dấu "Hiển thị" để sản phẩm xuất hiện trên website; "Mới" và "Nổi bật" để đưa lên các khu vực tương ứng ở trang chủ.',
             'Nếu nhập kho ngay khi tạo sản phẩm, bắt buộc chọn nhà cung cấp và ngày nhập.',
         ],
@@ -75,7 +75,7 @@ const SECTIONS = [
         id: 'kho', title: 'Kho', icon: Warehouse, path: '/ware-house', permission: 'inventory.read',
         summary: 'Quản lý tồn kho, nhập/xuất, chuyển kho, kiểm kho và truy xuất lô.',
         steps: [
-            'Tổng quan kho / Tồn kho: xem số lượng còn của từng sản phẩm, biến thể.',
+            'Tổng quan kho / Tồn kho: xem số lượng còn của từng sản phẩm, option.',
             'Nhập kho: tạo phiếu khi nhận hàng từ nhà cung cấp (chọn nhà cung cấp, sản phẩm, số lượng, giá nhập, số lô, hạn dùng).',
             'Xuất kho / Chuyển kho / Điều chỉnh: tạo phiếu tương ứng; mỗi phiếu được đánh số chứng từ tự động.',
             'Chứng từ: xem lại mọi phiếu đã ghi sổ. Nếu phiếu sai, dùng "Đảo chứng từ" (hệ thống ghi một chứng từ ngược) thay vì sửa trực tiếp.',

@@ -98,7 +98,7 @@ export default function InventoryViewModal({ show, onClose, data }) {
                                             <tr key={index}>
                                                 <td>
                                                     {it.variant?.product?.productName}{" "}
-                                                    {it.variant?.variantName || it.itemName || `Biến thể #${it.variantId ?? '—'}`}
+                                                    {it.variant?.variantName || it.itemName || `Option #${it.variantId ?? '—'}`}
                                                 </td>
                                                 <td className="text-center">
                                                     {it.quantity}

@@ -23,6 +23,9 @@ const splitLines = (text = "") =>
         .split("\n")
         .map(s => s.trim())
         .filter(Boolean);
+// Nội dung chữ thật của HTML từ RichTextEditor (Quill để "<p><br></p>" khi trống).
+const plainText = (html = "") => String(html).replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").trim();
+
 const emptyForm = { productName: "", shortDescription: "", longDescription: "", origin: "", images: [], userManual: "", cautionNotes: "" };
 
 const appendFiles = (formData, key, files = []) => {
@@ -51,8 +54,7 @@ export default function FormCreate({ onProductAdded }) {
 
     const validateForm = () => {
         if (!form.productName?.trim()) return "Tên sản phẩm không được để trống";
-        if (!categoryId) return "Vui lòng chọn danh mục";
-        if (!form.shortDescription?.trim()) return "Mô tả ngắn không được để trống";
+        if (!plainText(form.shortDescription)) return "Mô tả ngắn không được để trống";
         return validateOptionsState(optionsState);
     };
 
@@ -80,7 +82,7 @@ export default function FormCreate({ onProductAdded }) {
             formData.append("longDescription", form.longDescription || "");
             formData.append("origin", form.origin || "");
             formData.append("status", String(statusCreate));
-            formData.append("categoryId", String(categoryId));
+            if (categoryId) formData.append("categoryId", String(categoryId));
             formData.append("createdBy", String(auth.role.id));
 
             // ===== PRODUCT IMAGES =====
@@ -180,7 +182,7 @@ export default function FormCreate({ onProductAdded }) {
                                 {/* LEFT */}
                                 <div className="col-12 col-lg-8">
                                     <div className="mb-3">
-                                        <label className="form-label" htmlFor="new-product-name">Tên sản phẩm</label>
+                                        <label className="form-label" htmlFor="new-product-name">Tên sản phẩm *</label>
                                         <input
                                             id="new-product-name"
                                             className="form-control"
@@ -192,21 +194,29 @@ export default function FormCreate({ onProductAdded }) {
                                     </div>
 
                                     <div className="mb-3">
-                                        <label className="form-label">Mô tả dài</label>
+                                        <label className="form-label">Mô tả ngắn *</label>
                                         <RichTextEditor
-                                            value={form.longDescription}
+                                            value={form.shortDescription}
                                             onChange={(v) =>
-                                                setForm(p => ({ ...p, longDescription: v }))
+                                                setForm(p => ({ ...p, shortDescription: v }))
                                             }
                                         />
                                     </div>
 
                                     <div className="mb-3">
-                                        <label className="form-label">Mô tả ngắn</label>
+                                        <div className="form-label">Đơn vị tính, option &amp; giá bán</div>
+                                        <ProductOptionsSection
+                                            value={optionsState}
+                                            onChange={setOptionsState}
+                                            disabled={isSaving}
+                                        />
+                                    </div>
+                                    <div className="mb-3">
+                                        <label className="form-label">Mô tả dài</label>
                                         <RichTextEditor
-                                            value={form.shortDescription}
+                                            value={form.longDescription}
                                             onChange={(v) =>
-                                                setForm(p => ({ ...p, shortDescription: v }))
+                                                setForm(p => ({ ...p, longDescription: v }))
                                             }
                                         />
                                     </div>
@@ -228,14 +238,6 @@ export default function FormCreate({ onProductAdded }) {
                                             onChange={(v) =>
                                                 setForm(p => ({ ...p, cautionNotes: v }))
                                             }
-                                        />
-                                    </div>
-                                    <div className="mb-3">
-                                        <div className="form-label">Phân loại &amp; giá bán</div>
-                                        <ProductOptionsSection
-                                            value={optionsState}
-                                            onChange={setOptionsState}
-                                            disabled={isSaving}
                                         />
                                     </div>
                                 </div>
@@ -273,9 +275,11 @@ export default function FormCreate({ onProductAdded }) {
                                             </div>
                                         )}
                                     <div className="mb-3">
-                                        <label className="form-label">Xuất xứ</label>
+                                        <label className="form-label" htmlFor="new-product-highlight">Highlight</label>
                                         <input
+                                            id="new-product-highlight"
                                             className="form-control"
+                                            placeholder="VD: Hàng chính hãng, bảo hành 12 tháng"
                                             value={form.origin}
                                             onChange={(e) =>
                                                 setForm(p => ({ ...p, origin: e.target.value }))

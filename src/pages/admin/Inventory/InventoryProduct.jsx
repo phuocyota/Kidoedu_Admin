@@ -191,7 +191,7 @@ export default function ProductManagement() {
                                             <div className="d-flex justify-content-center gap-2">
 
                                                 <span className="badge bg-light text-dark">
-                                                    {p.variants?.length || 0} biến thể
+                                                    {p.variants?.length || 0} option
                                                 </span>
 
                                                 <span

@@ -165,7 +165,7 @@ export default function OrderManager() {
                             unitCost: res.data?.[0]?.unit_cost || 0,
                             batchId: res.data?.[0]?.batch_id || null,
                             productName: i.variant?.product?.productName || "",
-                            variantName: i.variant?.variantName || `Biến thể #${i.variantId}`
+                            variantName: i.variant?.variantName || `Option #${i.variantId}`
                         };
                     })
                 );
@@ -574,7 +574,7 @@ export default function OrderManager() {
                                         <thead>
                                             <tr>
                                                 <th>Sản phẩm</th>
-                                                <th>Biến thể</th>
+                                                <th>Option</th>
                                                 <th>Số lượng</th>
                                                 <th>Giá nhập</th>
                                             </tr>

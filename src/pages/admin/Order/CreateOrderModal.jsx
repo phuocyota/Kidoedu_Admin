@@ -295,7 +295,7 @@ export default function CreateOrderModal({ show, onClose, onCreated }) {
                                         >
                                             <div>
                                                 <strong>{it.productName}</strong>
-                                                <div className="small text-muted">Biến thể: {it.variantName}</div>
+                                                <div className="small text-muted">Option: {it.variantName}</div>
                                                 {Object.keys(it.attributes || {}).length > 0 && (
                                                     <div className="small">
                                                         {Object.entries(it.attributes)

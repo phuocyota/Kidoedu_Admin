@@ -33,6 +33,6 @@ export const parseInventoryError = (error, items = [], fallback = 'Có lỗi x�
     return [message, ...lines.map((line) => {
         const item = items.find((row) => Number(row.variantId) === Number(line.variantId));
         const warehouse = warehouses.find((row) => Number(row.warehouseId) === Number(line.warehouseId));
-        return `${item?.variantName || (line.variantId == null ? 'Biến thể chưa xác định' : `Biến thể #${line.variantId}`)} · ${warehouse?.warehouseName || (line.warehouseId == null ? 'Kho chưa xác định' : `Kho #${line.warehouseId}`)}: Thiếu ${Math.max(0, Number(line.requested) - Number(line.available))} (còn ${line.available}, yêu cầu ${line.requested})`;
+        return `${item?.variantName || (line.variantId == null ? 'Option chưa xác định' : `Option #${line.variantId}`)} · ${warehouse?.warehouseName || (line.warehouseId == null ? 'Kho chưa xác định' : `Kho #${line.warehouseId}`)}: Thiếu ${Math.max(0, Number(line.requested) - Number(line.available))} (còn ${line.available}, yêu cầu ${line.requested})`;
     })].join('\n');
 };

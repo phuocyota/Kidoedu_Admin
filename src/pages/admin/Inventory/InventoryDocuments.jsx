@@ -78,7 +78,7 @@ export function InventoryDocuments() {
 const lineColumns = [
     { key: 'lineNo', label: 'Dòng' },
     { key: 'productName', label: 'Sản phẩm', render: (row) => row.productName ?? `#${row.productDetailId}` },
-    { key: 'detailName', label: 'Biến thể' }, { key: 'batchNumber', label: 'Số lô' },
+    { key: 'detailName', label: 'Option' }, { key: 'batchNumber', label: 'Số lô' },
     { key: 'direction', label: 'Hướng', render: (row) => ({ IN: 'Nhập', OUT: 'Xuất' }[row.direction] || '—') },
     { key: 'quantity', label: 'Số lượng', render: (row) => formatQty(row.quantity) },
     { key: 'unitCost', label: 'Đơn giá', render: (row) => formatCost(row.unitCost) },

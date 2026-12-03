@@ -41,12 +41,12 @@ export default function FormInventory({ productId, variants = [] }) {
                         <div className="modal-body">
 
                             {variants.length === 0 ? (
-                                <p className="text-center">Không có biến thể</p>
+                                <p className="text-center">Không có option</p>
                             ) : (
                                 <div className="table-responsive"><table className="table table-bordered">
                                     <thead className="table-light">
                                         <tr>
-                                            <th>Tên biến thể</th>
+                                            <th>Tên option</th>
                                             <th>SKU</th>
                                             <th>Kho</th>
                                             <th>Tồn kho</th>

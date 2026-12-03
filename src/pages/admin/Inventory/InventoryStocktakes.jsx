@@ -289,7 +289,7 @@ function StocktakeDetail({ initial, onReload }) {
             {record.status !== 'DRAFT' && <div className="card-body">
                 <div className="admin-field-grid">
                     <FormField label="Tìm SKU trong phiếu">
-                        <input className="form-control" type="search" value={search} placeholder="Sản phẩm, biến thể hoặc lô"
+                        <input className="form-control" type="search" value={search} placeholder="Sản phẩm, option hoặc lô"
                             onChange={(event) => setSearch(event.target.value)} />
                     </FormField>
                 </div>

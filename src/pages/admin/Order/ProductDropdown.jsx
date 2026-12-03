@@ -126,7 +126,7 @@ export default function ProductDropdown({ onChange }) {
                     style={{ background: "rgba(0,0,0,0.4)" }}
                 >
                     <div className="bg-white p-3 rounded shadow" style={{ width: 450 }}>
-                        <h5>Chọn biến thể</h5>
+                        <h5>Chọn option</h5>
                         <p className="text-muted">{selectedProduct.productName}</p>
 
                         {/* LIST VARIANT */}

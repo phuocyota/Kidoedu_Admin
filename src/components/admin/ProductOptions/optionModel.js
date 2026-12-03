@@ -151,17 +151,20 @@ const isMoney = (v) => v !== "" && v != null && Number.isFinite(Number(v)) && Nu
 export function validateOptionsState(state) {
     if (!state.unitId) return "Chọn đơn vị tính";
     for (const o of state.options) {
-        if (!o.attributeId) return "Có tùy chọn chưa đặt tên — đặt tên hoặc xoá tùy chọn đó";
-        if (!o.values.length) return `Tùy chọn "${o.name}" chưa có giá trị nào`;
+        if (!o.attributeId) return "Có nhóm option chưa đặt tên — đặt tên hoặc xoá nhóm đó";
+        if (!o.values.length) return `Nhóm option "${o.name}" chưa có giá trị nào`;
     }
-    if (comboCount(state.options) > MAX_COMBOS) return `Tối đa ${MAX_COMBOS} biến thể — bớt giá trị tùy chọn`;
+    if (comboCount(state.options) > MAX_COMBOS) return `Tối đa ${MAX_COMBOS} option — bớt giá trị trong các nhóm`;
     const rows = [
         ...visibleRows(state).map((r) => ({ name: r.name, ...r.row })),
         ...state.legacy.filter((r) => !r.removed),
     ];
-    if (!rows.length) return "Sản phẩm phải có ít nhất 1 biến thể";
+    if (!rows.length) return "Sản phẩm phải có ít nhất 1 option";
     for (const r of rows) {
-        if (!isMoney(r.price)) return `${r.name}: giá bán phải từ 0 trở lên`;
+        // Giá không bắt buộc khi tạo; giá đã lưu thì không xoá được (chỉ đổi).
+        if (r.price === "" && r.orig?.price) return `${r.name}: không để trống giá bán đã có`;
+        if (r.price !== "" && !isMoney(r.price)) return `${r.name}: giá bán phải từ 0 trở lên`;
+        if (r.promoPrice !== "" && r.price === "") return `${r.name}: nhập giá bán trước khi nhập giá khuyến mãi`;
         if (r.promoPrice !== "" && !isMoney(r.promoPrice)) return `${r.name}: giá khuyến mãi không hợp lệ`;
         if (r.promoPrice !== "" && Number(r.promoPrice) >= Number(r.price))
             return `${r.name}: giá khuyến mãi phải thấp hơn giá bán`;
@@ -184,7 +187,8 @@ function detailPayload(state, row, { name, pairs }) {
     if (isNew || row.active !== orig.active) d.status = row.active ? 1 : 0;
 
     const prices = [];
-    if (isNew || Number(row.price) !== Number(orig.price)) prices.push({ priceType: "base", price: Number(row.price) });
+    if (row.price !== "" && (isNew || Number(row.price) !== Number(orig.price)))
+        prices.push({ priceType: "base", price: Number(row.price) });
     const promoTimes = Boolean(state.promoStartAt || state.promoEndAt);
     if (row.promoPrice !== "") {
         if (isNew || Number(row.promoPrice) !== Number(orig.promoPrice) || orig.promoPrice === "" || promoTimes)

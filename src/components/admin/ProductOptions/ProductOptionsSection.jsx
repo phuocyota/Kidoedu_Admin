@@ -11,7 +11,7 @@ import {
 
 const shortDate = (v) => (v ? new Date(v).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" }) : "");
 
-/* ============================ một tùy chọn (tên + giá trị) ============================ */
+/* ============================ một nhóm option (tên + giá trị) ============================ */
 function OptionEditor({ option, index, library, usedAttributeIds, onPatch, onRemove, disabled }) {
     const id = useId();
     const [name, setName] = useState(option.name);
@@ -45,7 +45,7 @@ function OptionEditor({ option, index, library, usedAttributeIds, onPatch, onRem
         run(async () => {
             const a = await library.ensureAttribute(name);
             if (usedAttributeIds.has(a.attributeId) && a.attributeId !== option.attributeId)
-                throw new Error(`Đã có tùy chọn "${a.name}"`);
+                throw new Error(`Đã có nhóm option "${a.name}"`);
             onPatch({
                 attributeId: a.attributeId,
                 name: a.name,
@@ -77,7 +77,7 @@ function OptionEditor({ option, index, library, usedAttributeIds, onPatch, onRem
             <div className="d-flex gap-2 align-items-end">
                 <div className="flex-grow-1">
                     <label className="form-label small fw-bold mb-1" htmlFor={`${id}-name`}>
-                        Tùy chọn {index + 1}
+                        Nhóm option {index + 1}
                     </label>
                     <input
                         id={`${id}-name`}
@@ -102,7 +102,7 @@ function OptionEditor({ option, index, library, usedAttributeIds, onPatch, onRem
                     </datalist>
                 </div>
                 <button type="button" className="btn btn-sm btn-outline-danger" onClick={onRemove} disabled={disabled}>
-                    Xoá tùy chọn
+                    Xoá nhóm
                 </button>
             </div>
 
@@ -167,7 +167,7 @@ function OptionEditor({ option, index, library, usedAttributeIds, onPatch, onRem
     );
 }
 
-/* ============================ bảng biến thể ============================ */
+/* ============================ bảng option ============================ */
 function RowInputs({ name, row, onRow, disabled, extra }) {
     return (
         <tr className={row.removed ? "opacity-50" : undefined}>
@@ -257,16 +257,16 @@ export default function ProductOptionsSection({ value, onChange, disabled = fals
             </div>
 
             <div className="d-flex justify-content-between align-items-center mb-2">
-                <span className="fw-bold small">Tùy chọn sản phẩm (Màu sắc, Kích thước…)</span>
+                <span className="fw-bold small">Option sản phẩm (không bắt buộc)</span>
                 {value.options.length < MAX_OPTIONS && (
                     <button type="button" className="btn btn-sm btn-outline-primary" disabled={disabled}
                         onClick={() => onChange((s) => ({ ...s, options: [...s.options, newOption()] }))}>
-                        + Thêm tùy chọn
+                        + Thêm nhóm option
                     </button>
                 )}
             </div>
             {!value.options.length && (
-                <p className="small text-muted mb-2">Không có tùy chọn: sản phẩm chỉ có 1 loại. Thêm tùy chọn để tạo các biến thể theo màu, size…</p>
+                <p className="small text-muted mb-2">Không có option: sản phẩm chỉ có 1 loại. Thêm nhóm option (VD: Màu sắc, Kích thước) để bán theo từng màu, size…</p>
             )}
             {value.options.map((o, i) => (
                 <OptionEditor key={o.key} option={o} index={i} library={library} disabled={disabled}
@@ -276,11 +276,11 @@ export default function ProductOptionsSection({ value, onChange, disabled = fals
             ))}
             {library.loadError && <div className="small text-danger" role="alert">{library.loadError}</div>}
             {!library.canManage && (
-                <div className="small text-muted">Bạn chỉ chọn được tùy chọn có sẵn (cần quyền quản lý thuộc tính để thêm mới).</div>
+                <div className="small text-muted">Bạn chỉ chọn được option có sẵn (cần quyền quản lý thuộc tính để thêm mới).</div>
             )}
 
             <div className="d-flex flex-wrap gap-2 align-items-end mt-3 mb-2">
-                <span className="fw-bold small me-auto">Biến thể ({rowCount})</span>
+                <span className="fw-bold small me-auto">Danh sách option ({rowCount})</span>
                 <input type="number" min={0} className="form-control form-control-sm" style={{ width: 130 }} placeholder="Giá bán"
                     aria-label="Giá bán cho tất cả" value={bulk.price} disabled={disabled} onChange={(e) => setBulk((b) => ({ ...b, price: e.target.value }))} />
                 <input type="number" min={0} className="form-control form-control-sm" style={{ width: 130 }} placeholder="Giá KM"
@@ -292,15 +292,15 @@ export default function ProductOptionsSection({ value, onChange, disabled = fals
 
             {tooMany ? (
                 <div className="alert alert-warning py-2 small">
-                    {comboCount(value.options)} tổ hợp — tối đa {MAX_COMBOS} biến thể. Hãy bớt giá trị tùy chọn.
+                    {comboCount(value.options)} tổ hợp — tối đa {MAX_COMBOS} option. Hãy bớt giá trị trong các nhóm.
                 </div>
             ) : (
                 <div className="table-responsive">
                     <table className="table table-sm align-middle bg-white mb-2">
                         <thead>
                             <tr className="small">
-                                <th>Biến thể</th>
-                                <th style={{ width: 130 }}>Giá bán *</th>
+                                <th>Option</th>
+                                <th style={{ width: 130 }}>Giá bán</th>
                                 <th style={{ width: 130 }}>Giá KM</th>
                                 <th style={{ width: 140 }}>Barcode</th>
                                 <th style={{ width: 70 }} className="text-center">Đang bán</th>
@@ -313,7 +313,7 @@ export default function ProductOptionsSection({ value, onChange, disabled = fals
                                     onRow={(p) => setRow(r.sig, p)} extra={visibleLegacy.length > 0 ? <td /> : null} />
                             ))}
                             {visibleLegacy.map((r) => (
-                                <RowInputs key={r.key} name={`${r.name} (biến thể cũ)`} row={r} disabled={disabled}
+                                <RowInputs key={r.key} name={`${r.name} (option cũ)`} row={r} disabled={disabled}
                                     onRow={(p) => setLegacy(r.key, p)}
                                     extra={
                                         <td>
@@ -351,7 +351,7 @@ export default function ProductOptionsSection({ value, onChange, disabled = fals
 
             {removed.length > 0 && (
                 <div className="alert alert-warning py-2 small mt-2 mb-0">
-                    Khi lưu sẽ xoá {removed.length} biến thể: {removed.map((r) => r.name).join(", ")}. Biến thể đã có đơn hàng/kho sẽ được ẩn thay vì xoá.
+                    Khi lưu sẽ xoá {removed.length} option: {removed.map((r) => r.name).join(", ")}. Option đã có đơn hàng/kho sẽ được ẩn thay vì xoá.
                 </div>
             )}
         </div>

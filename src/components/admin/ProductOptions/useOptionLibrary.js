@@ -38,7 +38,7 @@ export default function useOptionLibrary() {
         let alive = true;
         Promise.all([reloadAttributes(), api.get("/units").then(unwrap)])
             .then(([, us]) => alive && setUnits((us ?? []).filter((u) => u.status === 1)))
-            .catch((err) => alive && setLoadError(errorText(err, "Không tải được thư viện tùy chọn")));
+            .catch((err) => alive && setLoadError(errorText(err, "Không tải được thư viện option")));
         return () => {
             alive = false;
         };
@@ -48,11 +48,11 @@ export default function useOptionLibrary() {
     const ensureAttribute = useCallback(
         async (rawName) => {
             const name = String(rawName ?? "").trim();
-            if (!name) throw new Error("Nhập tên tùy chọn");
+            if (!name) throw new Error("Nhập tên nhóm option");
             const found = attrsRef.current.find((a) => same(a.name, name));
             if (found?.dataType === "SELECT") return found;
             if (!canManage)
-                throw new Error(found ? `"${found.name}" không dùng được làm tùy chọn` : "Bạn không có quyền thêm tùy chọn mới, hãy chọn từ gợi ý");
+                throw new Error(found ? `"${found.name}" không dùng được làm nhóm option` : "Bạn không có quyền thêm nhóm option mới, hãy chọn từ gợi ý");
             if (found) {
                 try {
                     return putAttr(unwrap(await api.patch(`/attributes/${found.attributeId}`, { dataType: "SELECT" })));
@@ -67,7 +67,7 @@ export default function useOptionLibrary() {
                     const again = (await reloadAttributes()).find((a) => same(a.name, name) && a.dataType === "SELECT");
                     if (again) return again;
                 }
-                throw new Error(errorText(err, "Không tạo được tùy chọn"));
+                throw new Error(errorText(err, "Không tạo được nhóm option"));
             }
         },
         [canManage, putAttr, reloadAttributes],
