@@ -1,27 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import Snackbar from '@mui/material/Snackbar';
-import { Files } from 'lucide-react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import { PageHeader, Tabs } from '../../components/admin/AdminUI';
 import { sidebarPreferenceKey } from '../../constants/site';
 import { isInventoryPath } from '../../constants/inventoryNavigation';
-import { useInventoryNavigation, useLegacyInventory } from '../../pages/admin/Inventory/InventoryPlatform';
+import { useInventoryNavigation } from '../../pages/admin/Inventory/InventoryPlatform';
 import Header from './Header';
 import { useOrderRealtime } from '../../hooks/useOrderRealtime';
 import Sidebar from './Sidebar';
 import './AdminLayout.css';
 import './AdminTheme.css';
 
-function InventoryHub({ title }) {
+function InventoryHub() {
     const entries = useInventoryNavigation();
-    const legacy = useLegacyInventory();
-    const showDocuments = !['Chứng từ kho', 'Phiếu nhập xuất kho'].includes(title);
     return <PageHeader title="Quản lý kho" level="h2" eyebrow="Vận hành / Kho"
-        description="Theo dõi tồn kho, chứng từ và luồng hàng giữa các kho."
-        actions={showDocuments && <Link className="btn btn-outline-secondary" to={legacy ? '/inventory-receipts' : '/inventory/documents'}>
-            <Files size={16} /> Xem chứng từ
-        </Link>}>
+        description="Theo dõi tồn kho, phiếu nhập xuất và luồng hàng giữa các kho.">
         <Tabs items={entries} label="Nghiệp vụ kho" />
     </PageHeader>;
 }
@@ -80,7 +74,7 @@ export default function Layout({ title }) {
             <div className="kido-workspace">
                 <Header title={title} parent={isInventory ? 'Kho' : undefined} onOpenMenu={() => mobileNav.current?.showModal()} />
                 <main className="kido-content" id="admin-content" tabIndex={-1}>
-                    {isInventory && <InventoryHub title={title} />}
+                    {isInventory && <InventoryHub />}
                     <Outlet />
                 </main>
             </div>

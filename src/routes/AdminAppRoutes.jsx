@@ -23,7 +23,7 @@ import BannerManagement from "../pages/admin/Banner/BannerManagement";
 import ChatbotScriptManager from "../pages/admin/Chatbot";
 import InventoryReceipts from "../pages/admin/Inventory/InventoryReceipts";
 import InventoryEntry from "../pages/admin/Inventory/InventoryEntry";
-import { InventoryDocuments, InventoryDocumentDetail } from "../pages/admin/Inventory/InventoryDocuments";
+import { InventoryDocumentDetail } from "../pages/admin/Inventory/InventoryDocuments";
 import { InventoryStocktakes, InventoryStocktakeDetail, CreateInventoryStocktake } from "../pages/admin/Inventory/InventoryStocktakes";
 import InventoryTrace from "../pages/admin/Inventory/InventoryTrace";
 import SupplierManagement from "../pages/admin/Inventory/SupplierManagement";
@@ -113,10 +113,17 @@ export default function AppRoutes() {
                 <Route index element={<InventoryManager />} />
             </Route>
             <Route path="/inventory/documents" element={<InventoryLayout title="Chứng từ kho" platform />}>
-                <Route index element={<InventoryDocuments />} />
+                <Route index element={<Navigate to="/inventory/receipts" replace />} />
                 <Route path=":id" element={<InventoryDocumentDetail />} />
             </Route>
-            {inventoryEntries.map(({ path, label, kind, platform }) => (
+            {inventoryEntries.map(({ path, label, kind, platform, list }) => list ? (
+                <Route key={path} path={path} element={<InventoryLayout title={label} platform={platform} />}>
+                    <Route index element={<InventoryReceipts key={kind} kind={kind} />} />
+                    <Route path="new" element={<PrivateRoute requiredPermissions={inventoryPermissions.create}>
+                        <InventoryEntry key={kind} kind={kind} />
+                    </PrivateRoute>} />
+                </Route>
+            ) : (
                 <Route key={path} path={path} element={<InventoryLayout title={label} platform={platform} permissions={inventoryPermissions.create} />}>
                     <Route index element={<InventoryEntry key={kind} kind={kind} />} />
                 </Route>
@@ -134,13 +141,7 @@ export default function AppRoutes() {
             <Route path="/inventory/trace" element={<InventoryLayout title="Truy xuất lô" platform />}>
                 <Route index element={<InventoryTrace />} />
             </Route>
-            <Route path="/inventory-receipts" element={
-                <PrivateRoute allowedRoles={['ADMIN', 'STAFF']} requiredPermissions={["inventory.read"]}>
-                    <AdminLayout title="Phiếu nhập xuất kho" />
-                </PrivateRoute>
-            }>
-                <Route index element={<InventoryReceipts />} />
-            </Route>
+            <Route path="/inventory-receipts" element={<Navigate to="/inventory/receipts" replace />} />
             <Route path="/banners" element={<AdminLayout title="Banner" />}>
                 <Route index element={<BannerManagement />} />
             </Route>

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { DataTable, FormField, Pagination, RequestState, SearchField, Toolbar } from '../../../components/admin/AdminUI';
-import InventoryModal from './InventoryModal';
 import InventoryViewModal from './InventoryViewModal';
 import { inventoryApi } from '../../../services/inventory';
 import { hasPermission } from '../../../utils/permission';
@@ -15,10 +14,12 @@ const formatDate = (value) => value ? dateDisplay.format(new Date(value)) : '—
 const formatIso = (value) => value ? isoDate.format(new Date(value)) : '';
 const fields = { type: '', supplierId: '', fromDate: '', toDate: '', minTotal: '', maxTotal: '' };
 
-export default function InventoryReceipts() {
+/** Danh sách phiếu nhập (kind=receipt) hoặc phiếu xuất (kind=issue); tạo phiếu mở màn <list>/new. */
+export default function InventoryReceipts({ kind }) {
     const [searchParams] = useSearchParams();
+    const location = useLocation();
+    const navigate = useNavigate();
     const warehouseId = Number(searchParams.get('warehouseId')) || undefined;
-    const [kind, setKind] = useState('receipt');
     const issue = kind === 'issue';
     const [search, setSearch] = useState('');
     const q = useDebounce(search.trim(), 300);
@@ -29,13 +30,16 @@ export default function InventoryReceipts() {
     const [warehouses, setWarehouses] = useState([]);
     const [suppliers, setSuppliers] = useState([]);
     const [optionsError, setOptionsError] = useState(false);
-    const [showCreate, setShowCreate] = useState(false);
     const [detail, setDetail] = useState(null);
     const [detailError, setDetailError] = useState('');
     const [opening, setOpening] = useState(false);
-    const [notice, setNotice] = useState('');
+    const [notice, setNotice] = useState(location.state?.notice ?? '');
     const [optionsVersion, setOptionsVersion] = useState(0);
     const refresh = () => setRevision((current) => current + 1);
+
+    useEffect(() => {
+        if (location.state?.notice) navigate({ pathname: location.pathname, search: location.search }, { replace: true, state: null });
+    }, [location, navigate]);
     const activeWarehouse = warehouses.find((warehouse) => Number(warehouse.warehouseId) === warehouseId);
     const filterError = filters.fromDate && filters.toDate && filters.fromDate > filters.toDate
         ? 'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.'
@@ -139,21 +143,17 @@ export default function InventoryReceipts() {
             <div className="card-body">
                 <div className="d-flex flex-wrap gap-2 justify-content-between align-items-start mb-3">
                     <div>
-                        <h2 className="h5 mb-1">Phiếu kho{activeWarehouse ? ` · ${activeWarehouse.warehouseName}` : ''}</h2>
+                        <h2 className="h5 mb-1">{issue ? 'Phiếu xuất kho' : 'Phiếu nhập kho'}{activeWarehouse ? ` · ${activeWarehouse.warehouseName}` : ''}</h2>
                         <Link to="/ware-house">Danh sách kho</Link>
                     </div>
-                    {hasPermission(['inventory.create']) && <button type="button" className="btn btn-primary" disabled={!warehouses.length}
-                        onClick={() => { setNotice(''); setShowCreate(true); }}>{issue ? 'Tạo phiếu xuất kho' : 'Tạo phiếu nhập kho'}</button>}
+                    {hasPermission(['inventory.create']) && <Link className="btn btn-primary"
+                        to={{ pathname: 'new', search: warehouseId ? `?warehouseId=${warehouseId}` : '' }}>
+                        {issue ? 'Tạo phiếu xuất kho' : 'Tạo phiếu nhập kho'}
+                    </Link>}
                 </div>
                 {optionsError && <div className="alert alert-warning" role="alert">Không tải được một số danh mục.{' '}
                     <button type="button" className="btn btn-link p-0" onClick={() => setOptionsVersion((current) => current + 1)}>Thử lại</button></div>}
                 {notice && <div className="alert alert-success" role="status">{notice}</div>}
-                <div className="nav nav-pills gap-1" aria-label="Nhóm phiếu kho">
-                    {[['receipt', 'Phiếu nhập và lịch sử'], ['issue', 'Phiếu xuất kho']].map(([value, label]) => (
-                        <button key={value} type="button" className={`nav-link ${kind === value ? 'active' : ''}`} aria-pressed={kind === value}
-                            onClick={() => { if (kind !== value) { setKind(value); reset(); setNotice(''); setDetailError(''); } }}>{label}</button>
-                    ))}
-                </div>
             </div>
             <Toolbar more={<>
                 <FormField label="Từ ngày">
@@ -196,13 +196,6 @@ export default function InventoryReceipts() {
                     hasNext={page < totalPages} onPrevious={() => setPage((current) => current - 1)}
                     onNext={() => setPage((current) => current + 1)} />
             </>}
-            {showCreate && <InventoryModal kind={kind} warehouseId={warehouseId} warehouses={warehouses}
-                onClose={() => setShowCreate(false)} onSaved={() => {
-                    setShowCreate(false);
-                    reset();
-                    setNotice(issue ? 'Đã tạo phiếu xuất kho.' : 'Đã tạo phiếu nhập kho.');
-                    refresh();
-                }} />}
             {detail && <InventoryViewModal show data={detail} onClose={() => setDetail(null)} />}
         </div>
     );
