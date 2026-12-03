@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from "react";
+import { PROMOTION_TYPES } from "../../../services/promotion";
 import './PromotionsTable.css';
 export default function PromotionsTable({
     data,
     onEdit,
-    onApply,
     onDelete,
-    onCreateVoucher,
 }) {
     const [showDescModal, setShowDescModal] = useState(false);
     const [selectedDesc, setSelectedDesc] = useState("");
@@ -40,7 +39,8 @@ export default function PromotionsTable({
                         <th>Khuyến mãi</th>
                         <th style={{ width: "300px" }}>Nội dung</th>
                         <th>Giảm</th>
-                        <th>Voucher</th>
+                        <th>Áp dụng cho</th>
+                        <th>Mã / Số lượng</th>
                         <th>Thời gian</th>
                         <th>Trạng thái</th>
                         <th>Hành động</th>
@@ -48,7 +48,7 @@ export default function PromotionsTable({
                 </thead>
 
                 <tbody>
-                    {data.length === 0 && <tr><td colSpan={8} className="text-center text-muted py-4">Chưa có khuyến mãi.</td></tr>}
+                    {data.length === 0 && <tr><td colSpan={9} className="text-center text-muted py-4">Chưa có khuyến mãi.</td></tr>}
                     {data.map((p, i) => (
                         <tr key={p.id}>
                             <td>{i + 1}</td>
@@ -76,24 +76,14 @@ export default function PromotionsTable({
                             </td>
                             <td>{formatDiscount(p)}</td>
 
-                            {/* Voucher info */}
                             <td>
-                                {p.isVoucher ? (
-                                    <>
-                                        <span className="badge bg-secondary me-1">
-                                            {p.code}
-                                        </span>
-                                        <div className="small text-muted">
-                                            Đã dùng: {p.usedCount}/{p.usageLimit ?? '∞'}
-                                        </div>
-                                    </>
-                                ) : (
-                                    <span className="text-muted fst-italic">
-                                        Chưa tạo
-                                    </span>
-                                )}
+                                <div className="small fw-semibold">{PROMOTION_TYPES[p.type] ?? p.type}</div>
+                                {p.type !== 'ORDER' && <div className="small text-muted">{p.refName || `#${p.refId}`}</div>}
                             </td>
-
+                            <td>
+                                {p.code ? <span className="badge bg-secondary me-1">{p.code}</span> : <span className="text-muted fst-italic small">Không cần mã</span>}
+                                <div className="small text-muted">Đã dùng: {p.usedCount}/{p.quantity ?? '∞'}</div>
+                            </td>
 
                             <td>
                                 {new Date(p.startDate).toLocaleDateString()} →{" "}
@@ -109,16 +99,6 @@ export default function PromotionsTable({
                             </td>
 
                             <td >
-                                <div className="d-flex justify-content-center align-items-center mb-1">
-                                    <button
-                                        className="btn btn-sm btn-success"
-                                        disabled={p.isVoucher}
-                                        onClick={() => onCreateVoucher(p)}
-                                    >
-                                        + Tạo voucher
-                                    </button>
-
-                                </div>
                                 <div className="d-flex justify-content-center align-items-center">
 
 
@@ -129,12 +109,6 @@ export default function PromotionsTable({
                                         Sửa
                                     </button>
 
-                                    <button
-                                        className="btn btn-sm btn-warning me-1"
-                                        onClick={() => onApply?.(p)}
-                                    >
-                                        Phạm vi
-                                    </button>
                                     <button
                                         className="btn btn-sm btn-outline-danger"
                                         onClick={() => {
