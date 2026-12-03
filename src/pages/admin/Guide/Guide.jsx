@@ -26,12 +26,11 @@ const SECTIONS = [
     },
     {
         id: 'bao-cao', title: 'Báo cáo', icon: BarChart3, path: '/reports', permission: 'report.read',
-        summary: 'Báo cáo thu chi theo khoảng ngày và báo cáo kinh doanh theo năm.',
+        summary: 'Báo cáo thu chi theo khoảng ngày.',
         steps: [
-            'Tab "Thu chi": chọn Từ ngày / Đến ngày (mặc định từ đầu tháng đến hôm nay) để xem Tổng thu, Tổng chi và Chênh lệch.',
+            'Chọn Từ ngày / Đến ngày (mặc định từ đầu tháng đến hôm nay) để xem Tổng thu, Tổng chi và Chênh lệch.',
             'Bảng phiếu có 3 tab Tất cả / Phiếu thu (PT) / Phiếu chi (PC); tìm theo số phiếu, mã đơn, đối tượng.',
             'Phiếu thu tự lấy từ đơn đã thu tiền (thanh toán online thành công, hoặc COD đã Hoàn tất). Phiếu chi tự lấy từ phiếu nhập kho mua hàng.',
-            'Tab "Kinh doanh": chọn "Năm báo cáo" để xem doanh thu theo tháng, đơn theo trạng thái, sản phẩm bán chạy và khách chi tiêu nhiều.',
         ],
         tips: ['Đơn đã hủy, đơn COD chưa giao xong và phiếu nhập hàng khách trả không được tính vào thu chi.'],
     },
