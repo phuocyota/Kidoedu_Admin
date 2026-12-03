@@ -13,9 +13,9 @@ function CategoryItem({ category, onDelete, onSelect, onEdit }) {
       <div className="d-flex align-items-center justify-content-between">
         {!editing ? (
           <>
-            <label className="fw-bold mb-0" htmlFor={`cat-${category.category_id}`}>
+            <span className="fw-bold mb-0">
               {category.categoryName}
-            </label>
+            </span>
 
             <div className="d-flex align-items-center gap-2">
               {/* Nút sửa */}

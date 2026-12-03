@@ -483,7 +483,7 @@ export default function Login() {
                         onChange={e => setEmail(e.target.value)}
                         required
                     />
-                    <label htmlFor="floatingInput">Email</label>
+                    <label htmlFor="email">Email</label>
                 </div>
 
                 <div className="form-floating mb-3">
@@ -496,7 +496,7 @@ export default function Login() {
                         onChange={e => setPassword(e.target.value)}
 
                     />
-                    <label htmlFor="floatingPassword">Password</label>
+                    <label htmlFor="password">Password</label>
                 </div>
 
                 <div className="my-3" />
