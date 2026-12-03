@@ -5,9 +5,9 @@ import axios from "axios";
 import Category from "../../../components/admin/Categories/Category";
 import ProductImages from "../../../components/admin/FormEdit/ProductImages";
 import RichTextEditor from "../../../components/admin/RichTextEditor";
-import VariantFormCreate from "../../../components/admin/FormCreate";
+import ProductOptionsSection from "../../../components/admin/ProductOptions/ProductOptionsSection";
+import { buildDetailsPayload, emptyOptionsState, validateOptionsState } from "../../../components/admin/ProductOptions/optionModel";
 
-import { buildVariantsPayload } from "../../../utils/productHelpers";
 import { getAuthInfo } from "../../../utils/getAuthInfo";
 import { hasPermission } from "../../../utils/permission";
 
@@ -39,8 +39,7 @@ const appendFiles = (formData, key, files = []) => {
 export default function FormCreate({ onProductAdded }) {
     const [categoryId, setCategoryId] = useState(null);
     const [statusCreate, setStatusCreate] = useState(0);
-    const [variantsFromForm, setVariantsFromForm] = useState([]);
-    const [inventoryDraft, setInventoryDraft] = useState({});
+    const [optionsState, setOptionsState] = useState(() => emptyOptionsState());
     const [isSaving, setIsSaving] = useState(false);
     const [error, setError] = useState("");
     const [formVersion, setFormVersion] = useState(0);
@@ -50,118 +49,11 @@ export default function FormCreate({ onProductAdded }) {
        SUBMIT
        ========================================================================= */
 
-    // const onSubmit = async (e) => {
-    //     e.preventDefault();
-    //     setIsSaving(true);
-
-    //     try {
-    //         const formData = new FormData();
-
-    //         // ===== BASIC INFO =====
-    //         formData.append("productName", form.productName.trim());
-    //         formData.append("shortDescription", form.shortDescription || "");
-    //         formData.append("longDescription", form.longDescription || "");
-    //         formData.append("origin", form.origin || "");
-    //         formData.append("status", String(statusCreate));
-    //         formData.append("categoryId", String(categoryId));
-
-    //         // ===== PRODUCT IMAGES =====
-    //         appendFiles(
-    //             formData,
-    //             "newImages",
-    //             form.images
-    //                 .filter(img => img.file instanceof File)
-    //                 .map(img => img.file)
-    //         );
-
-    //         // ===== VARIANT IMAGES =====
-    //         variantsFromForm.forEach(v => {
-    //             if (v.imageFile && v.sku) {
-    //                 formData.append(`variantImage_${v.sku}`, v.imageFile);
-    //             }
-    //         });
-
-    //         // ===== VARIANTS + INVENTORY =====
-
-    //         const variantsPayload = buildVariantsPayload(
-    //             variantsFromForm.map(v => ({
-    //                 ...v,
-    //                 inventory: inventoryDraft ?? [],
-    //             }))
-    //         );
-
-    //         formData.append("variants", JSON.stringify(variantsPayload));
-
-    //         // ===== USER MANUAL =====
-    //         formData.append(
-    //             "userManual",
-    //             JSON.stringify({
-    //                 pdf: null,
-    //                 video: null,
-    //                 steps: splitLines(form.userManual),
-    //             })
-    //         );
-
-    //         // ===== CAUTION NOTES =====
-    //         formData.append(
-    //             "cautionNotes",
-    //             JSON.stringify(splitLines(form.cautionNotes))
-    //         );
-
-    //         // ===== API =====
-    //         const res = await axios.post(
-    //             `${process.env.REACT_APP_API_URL}/products`,
-    //             formData
-    //         );
-
-    //         alert("Thêm sản phẩm thành công!");
-    //         console.log(res.data.data);
-
-    //         onProductAdded(res.data.data);
-
-    //     } catch (err) {
-    //         console.error(err);
-    //         alert("Thêm sản phẩm thất bại");
-    //     } finally {
-    //         setIsSaving(false);
-    //     }
-    // };
     const validateForm = () => {
         if (!form.productName?.trim()) return "Tên sản phẩm không được để trống";
         if (!categoryId) return "Vui lòng chọn danh mục";
         if (!form.shortDescription?.trim()) return "Mô tả ngắn không được để trống";
-        if (!variantsFromForm.length) return "Phải có ít nhất 1 biến thể";
-
-        for (let i = 0; i < variantsFromForm.length; i++) {
-            const v = variantsFromForm[i];
-            if (!v.variantName?.trim()) return `Biến thể ${i + 1}: Tên biến thể không được để trống`;
-            if (!v.sku?.trim()) return `Biến thể ${i + 1}: SKU không được để trống`;
-            const basePrice = v.prices?.find((price) => price.priceType === "base")?.price;
-            if (basePrice == null || basePrice === "" || !Number.isFinite(Number(basePrice)) || Number(basePrice) < 0) {
-                return `Biến thể ${i + 1}: Giá bán phải từ 0 trở lên`;
-            }
-
-            if (!v.imageFile) return `Biến thể ${i + 1}: Chưa chọn hình ảnh`;
-        }
-
-        if (inventoryDraft) {
-            for (const inv of Object.values(inventoryDraft)) {
-                if (!inv) continue;
-
-                if (!inv.items || inv.items.length === 0) continue;
-
-                if (!inv.receiptDate) {
-                    return "Phiếu nhập kho phải có ngày nhập";
-                }
-
-                if (!inv.supplierId) {
-                    return "Vui lòng chọn nhà cung cấp cho phiếu nhập kho";
-                }
-            }
-        }
-
-
-        return null;
+        return validateOptionsState(optionsState);
     };
 
     const onSubmit = async (e) => {
@@ -206,22 +98,8 @@ export default function FormCreate({ onProductAdded }) {
             formData.append("primaryImageIndex", String(primaryIndex));
 
 
-            // ===== VARIANT IMAGES =====
-            variantsFromForm.forEach(v => {
-                if (v.imageFile instanceof File && v.sku) {
-                    formData.append(`variantImage_${v.sku}`, v.imageFile);
-                }
-            });
-
-            // ===== VARIANTS + INVENTORY =====
-            const variantsPayload = buildVariantsPayload(
-                variantsFromForm.map(v => ({
-                    ...v,
-                    inventory: inventoryDraft ?? [],
-                }))
-            );
-
-            formData.append("variants", JSON.stringify(variantsPayload));
+            // ===== BIẾN THỂ (tổ hợp tùy chọn) =====
+            formData.append("variants", JSON.stringify(buildDetailsPayload(optionsState).details));
 
             // ===== USER MANUAL =====
             formData.append(
@@ -248,8 +126,7 @@ export default function FormCreate({ onProductAdded }) {
             setForm(emptyForm);
             setCategoryId(null);
             setStatusCreate(0);
-            setVariantsFromForm([]);
-            setInventoryDraft({});
+            setOptionsState(emptyOptionsState());
             setFormVersion((value) => value + 1);
 
         } catch (err) {
@@ -353,10 +230,14 @@ export default function FormCreate({ onProductAdded }) {
                                             }
                                         />
                                     </div>
-                                    <VariantFormCreate
-                                        data={variantsFromForm}
-                                        onChange={setVariantsFromForm}
-                                    />
+                                    <div className="mb-3">
+                                        <div className="form-label">Phân loại &amp; giá bán</div>
+                                        <ProductOptionsSection
+                                            value={optionsState}
+                                            onChange={setOptionsState}
+                                            disabled={isSaving}
+                                        />
+                                    </div>
                                 </div>
 
                                 {/* RIGHT */}

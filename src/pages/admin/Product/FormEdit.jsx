@@ -3,7 +3,13 @@ import api from "../../../utils/axiosClient";
 import ProductImages from "../../../components/admin/FormEdit/ProductImages";
 import RichTextEditor from "../../../components/admin/RichTextEditor";
 import Category from "../../../components/admin/Categories/Category";
-import VariantFormEdit from "../../../components/admin/FormEdit/VariantFormEdit";
+import ProductOptionsSection from "../../../components/admin/ProductOptions/ProductOptionsSection";
+import {
+    buildDetailsPayload,
+    emptyOptionsState,
+    stateFromProduct,
+    validateOptionsState,
+} from "../../../components/admin/ProductOptions/optionModel";
 import { hasPermission } from "../../../utils/permission";
 import { getAuthInfo } from "../../../utils/getAuthInfo";
 
@@ -47,7 +53,8 @@ export default function ModalEditProduct({
         images: [],
     });
     const [price, setPrice] = useState("");
-    const [variantsFromForm, setVariantsFromForm] = useState([]);
+    const [optionsState, setOptionsState] = useState(() => emptyOptionsState());
+    const [optionsStatus, setOptionsStatus] = useState("idle"); // idle | loading | ready | error
     const [categoryId, setCategoryId] = useState(null);
     const [statusEdu, setStatusEdu] = useState(0);
     const [origin, setOrigin] = useState("");
@@ -66,7 +73,6 @@ export default function ModalEditProduct({
             images: product.images ?? [],
         });
         setPrice(product.price ?? "");
-        setVariantsFromForm(product.variants ?? []);
         setCategoryId(product.category?.categoryId ?? null);
         setOrigin(product.origin ?? "");
         setStatusEdu(product.status ?? 0);
@@ -87,11 +93,28 @@ export default function ModalEditProduct({
         });
 
         setPrice(product.price || "");
-        setVariantsFromForm(product.variants || []);
         setCategoryId(product.category?.categoryId || null);
         setOrigin(product.origin || "");
         setStatusEdu(product.status || 0);
     }, [product]);
+
+    // Biến thể + thuộc tính đầy đủ lấy từ GET /products/:id (danh sách không kèm thuộc tính).
+    const loadOptions = () => {
+        if (!product?.productId) return () => {};
+        let alive = true;
+        setOptionsStatus("loading");
+        api.get(`/products/${product.productId}`)
+            .then((res) => {
+                if (!alive) return;
+                setOptionsState(stateFromProduct(res.data?.data ?? res.data));
+                setOptionsStatus("ready");
+            })
+            .catch(() => alive && setOptionsStatus("error"));
+        return () => {
+            alive = false;
+        };
+    };
+    useEffect(loadOptions, [product?.productId]);
 
     // ================= HANDLE INPUT =================
     const handleChange = (e) => {
@@ -112,6 +135,9 @@ export default function ModalEditProduct({
         if (!product?.productId || isLoading) return;
         setError("");
         if (!form.productName.trim()) return setError("Hãy nhập tên sản phẩm.");
+        if (optionsStatus !== "ready") return setError("Chưa tải xong biến thể của sản phẩm.");
+        const optionsError = validateOptionsState(optionsState);
+        if (optionsError) return setError(optionsError);
         const auth = getAuthInfo();
         if (!auth) return setError("Vui lòng đăng nhập lại để cập nhật sản phẩm.");
         setIsLoading(true);
@@ -157,31 +183,28 @@ export default function ModalEditProduct({
         // Luôn gửi manifest, kể cả [] để backend biết người dùng đã xóa hết ảnh.
         formData.append("imageManifest", JSON.stringify(imageManifest));
 
-        // === 3. XỬ LÝ BIẾN THỂ + ẢNH BIẾN THỂ ===
-        const processedVariants = variantsFromForm.map((variant, index) => {
-            const sku = (variant.sku || "").trim() || `temp_${variant.id}`;
-            if (variant.imageFile) {
-                formData.append(`variantImage_${index}`, variant.imageFile);
-            }
-
-            return {
-                variantId: variant.variantId || null,
-                sku: sku,
-                variantName: (variant.variantName || "").trim(),
-                barcode: variant.barcode || "",
-                attributes: variant.attributes || {},
-                specs: variant.specs || [],
-                prices: variant.prices || [],
-
-                imageUrl: variant.imageFile ? "" : variant.imageUrl || "",
-            };
-        });
-        formData.append("variants", JSON.stringify(processedVariants));
+        // === 3. Biến thể (tổ hợp tùy chọn) ===
+        const { details, removeIds } = buildDetailsPayload(optionsState);
+        if (details.length) formData.append("variants", JSON.stringify(details));
 
         try {
             const res = await api.put(`/products/${product.productId}`, formData);
+            // Xoá biến thể bị bỏ sau khi lưu xong (BE ẩn thay vì xoá nếu đã có đơn/kho).
+            const failed = [];
+            for (const detailId of removeIds) {
+                try {
+                    await api.delete(`/products/${product.productId}/details/${detailId}`);
+                } catch {
+                    failed.push(detailId);
+                }
+            }
 
             onUpdated?.(res.data?.data ?? res.data);
+            if (failed.length) {
+                loadOptions();
+                setError(`Đã lưu sản phẩm nhưng không xoá được ${failed.length} biến thể. Vui lòng thử lại.`);
+                return;
+            }
             document.getElementById("btnCloseModalEdit")?.click();
         } catch (err) {
             const message = err.response?.data?.message;
@@ -318,35 +341,23 @@ export default function ModalEditProduct({
 
                                 <hr />
 
-                                {/* Tab Panel: Biến thể / Kho / Thuộc tính */}
-                                <div className="d-flex align-items-start border border-2">
-                                    <div className="nav flex-column nav-pills w-25 ">
-                                        <a
-                                            className="nav-link active"
-                                            data-bs-toggle="pill"
-                                            data-bs-target="#variantsedit"
-                                        >
-                                            Biến thể sản phẩm
-                                        </a>
-                                    </div>
-
-                                    <div className="tab-content w-75 p-2">
-                                        <div
-                                            className="tab-pane fade show active"
-                                            id="variantsedit"
-                                        >
-                                            <VariantFormEdit
-                                                data={variantsFromForm}
-                                                onChange={setVariantsFromForm}
-                                                disabled={
-                                                    Number(
-                                                        form.price ||
-                                                            product?.price,
-                                                    ) > 0
-                                                }
-                                            />
-                                        </div>
-                                    </div>
+                                <div className="mb-3">
+                                    <div className="form-label">Phân loại &amp; giá bán</div>
+                                    {optionsStatus === "loading" && <p className="text-muted small">Đang tải biến thể…</p>}
+                                    {optionsStatus === "error" && (
+                                        <p className="text-danger small" role="alert">
+                                            Không tải được biến thể.{" "}
+                                            <button type="button" className="btn btn-link btn-sm p-0 align-baseline" onClick={loadOptions}>Thử lại</button>
+                                        </p>
+                                    )}
+                                    {optionsStatus === "ready" && (
+                                        <ProductOptionsSection
+                                            key={product?.productId}
+                                            value={optionsState}
+                                            onChange={setOptionsState}
+                                            disabled={isLoading}
+                                        />
+                                    )}
                                 </div>
                             </div>
 
