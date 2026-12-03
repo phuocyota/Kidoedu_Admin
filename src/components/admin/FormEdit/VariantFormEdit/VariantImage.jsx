@@ -1,25 +1,25 @@
-import React from "react";
+import React, { useRef } from "react";
+import useImageDrop, { IMAGE_ACCEPT } from "../useImageDrop";
+import "../../css/Image.css";
 
 export default function VariantImage({ variant, update }) {
+    const fileInputRef = useRef(null);
 
-    const handleFile = (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-
+    const addImage = ([file]) => {
         update({
             imageFile: file,
             imageUrl: URL.createObjectURL(file)
         });
     };
 
+    const { dropHandlers, handleFileChange, isDragging, message } = useImageDrop(addImage);
+
     return (
         <div className="col-12">
-            <label className="form-label fw-bold small">Hình ảnh</label>
-
-            <div className="d-flex gap-3 align-items-start">
-
+            <div className="form-label fw-bold small">Hình ảnh</div>
+            <div className="image-drop-zone d-flex gap-3 align-items-start" {...dropHandlers}>
                 <div
-                    className="border rounded bg-white d-flex justify-content-center align-items-center"
+                    className="border rounded bg-white d-flex flex-shrink-0 justify-content-center align-items-center"
                     style={{ width: 80, height: 80, overflow: "hidden" }}
                 >
                     {variant.imageUrl ? (
@@ -38,11 +38,26 @@ export default function VariantImage({ variant, update }) {
 
                 <input
                     type="file"
-                    className="form-control"
-                    accept="image/*"
-                    onChange={handleFile}
+                    accept={IMAGE_ACCEPT}
+                    ref={fileInputRef}
+                    hidden
+                    onChange={handleFileChange}
                 />
+                <div className="flex-grow-1">
+                    <button
+                        type="button"
+                        className="btn btn-outline-primary btn-sm"
+                        onClick={() => fileInputRef.current?.click()}
+                    >
+                        Kéo thả ảnh hoặc bấm để chọn
+                    </button>
+                    {variant.imageFile && <div className="small text-break">{variant.imageFile.name}</div>}
+                </div>
+                {isDragging && (
+                    <div className="image-drop-overlay" aria-hidden="true"><span>Thả ảnh vào đây</span></div>
+                )}
             </div>
+            <div className="text-warning-emphasis small" role="status">{message}</div>
         </div>
     );
 }

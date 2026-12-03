@@ -1,5 +1,6 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Slider from 'react-slick';
+import useImageDrop, { IMAGE_ACCEPT } from './useImageDrop';
 
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
@@ -10,118 +11,83 @@ const resolveImageUrl = (src = '') => {
     return `${process.env.REACT_APP_API_URL || ''}${src}`;
 };
 
-/**
- * ProductImages – component dùng chung
- *
- * @param {Array}  value      Danh sách ảnh [{ src, file?, altText?, isPrimary }]
- * @param {Func}   onChange   (nextImages) => void
- * @param {Boolean} editable Cho phép chỉnh sửa (admin)
- * @param {Boolean} allowUpload
- * @param {Boolean} allowRemove
- * @param {Boolean} showPrimaryBadge
- * @param {Number} maxImages
- */
+const readImage = (file) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve({
+        src: reader.result,
+        file,
+        altText: file.name.split('.').slice(0, -1).join('.'),
+        isPrimary: false,
+    });
+    reader.onerror = reject;
+    reader.onabort = reject;
+    reader.readAsDataURL(file);
+});
+
 export default function ProductImages({ form, setForm }) {
-    const [localImages, setLocalImages] = useState([]);
     const [navMain, setNavMain] = useState(null);
     const [navThumb, setNavThumb] = useState(null);
     const fileInputRef = useRef(null);
+    const pendingImages = useRef(Promise.resolve());
+    const images = Array.isArray(form.images) ? form.images : [];
 
-    /* ===================== sync from parent ===================== */
-    // Đồng bộ hình ảnh lên form cha (camelCase)
-    const syncImagesToParent = useCallback(
-        (images) => {
-            const apiImages = images.map((img, sortOrder) => ({
-                src: img.src,
+    const updateImages = (update) => {
+        setForm((prev) => ({
+            ...prev,
+            images: update(Array.isArray(prev.images) ? prev.images : []).map((img, sortOrder) => ({
+                src: img.src || img.imageUrl || '',
                 altText: img.altText || '',
                 isPrimary: img.isPrimary || false,
                 file: img.file || undefined,
                 publicId: img.publicId || null,
                 imageId: img.imageId || null,
                 sortOrder,
-            }));
+            })),
+        }));
+    };
 
-            setForm((prev) => ({ ...prev, images: apiImages }));
-            setLocalImages(images);
-        },
-        [setForm],
-    );
-
-    // Khởi tạo từ form.images (camelCase)
-    useEffect(() => {
-        if (Array.isArray(form.images) && form.images.length > 0) {
-            const initialized = form.images.map((img) => ({
-                src: img.src || img.imageUrl || '',
-                file: img.file,
-                altText: img.altText || '',
-                isPrimary: img.isPrimary,
-                publicId: img.publicId || null,
-                imageId: img.imageId || null,
-            }));
-
-            setLocalImages(initialized);
-        } else {
-            setLocalImages([]);
-        }
-    }, [form.images]);
-
-    // Xóa ảnh
     const handleRemove = (index) => {
-        const removedImageWasPrimary = localImages[index]?.isPrimary;
-        const newImages = localImages
-            .filter((_, i) => i !== index)
-            .map((img, i) => ({
+        updateImages((currentImages) => {
+            const removedImageWasPrimary = currentImages[index]?.isPrimary;
+            return currentImages.filter((_, i) => i !== index).map((img, i) => ({
                 ...img,
                 isPrimary: removedImageWasPrimary ? i === 0 : img.isPrimary,
             }));
-
-        syncImagesToParent(newImages);
+        });
     };
 
-    // Mở chọn file
     const handleClickUpload = () => fileInputRef.current?.click();
 
-    // Upload file
-    const handleFileChange = (e) => {
-        const files = e.target.files;
-        if (!files || files.length === 0) return;
+    const addImages = (files) => {
+        pendingImages.current = pendingImages.current.then(async () => {
+            const results = await Promise.allSettled(files.map(readImage));
+            const newImages = results.filter((result) => result.status === 'fulfilled')
+                .map((result) => result.value);
 
-        const promises = Array.from(files).map((file) => {
-            return new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.onload = () =>
-                    resolve({
-                        src: reader.result,
-                        file,
-                        altText: file.name.split('.').slice(0, -1).join('.'),
-                        isPrimary: false,
-                        publicId: null,
-                        imageId: null,
-                    });
-                reader.readAsDataURL(file);
-            });
+            if (newImages.length) {
+                updateImages((currentImages) => {
+                    const hasPrimary = currentImages.some((img) => img.isPrimary);
+                    return [...currentImages, ...newImages].map((img, i) => ({
+                        ...img,
+                        isPrimary: hasPrimary ? img.isPrimary : i === 0,
+                    }));
+                });
+            }
+
+            const unreadable = files.length - newImages.length;
+            return unreadable ? `Không đọc được ${unreadable} ảnh` : '';
         });
-
-        Promise.all(promises).then((newImages) => {
-            const hasPrimary = localImages.some((img) => img.isPrimary);
-            const merged = [...localImages, ...newImages].map((img, i) => ({
-                ...img,
-                isPrimary: hasPrimary ? img.isPrimary : i === 0,
-            }));
-
-            syncImagesToParent(merged);
-            e.target.value = '';
-        });
+        return pendingImages.current;
     };
+
+    const { dropHandlers, handleFileChange, isDragging, message } = useImageDrop(addImages);
 
     // Đặt ảnh chính
     const setPrimary = (index) => {
-        const updated = localImages.map((img, i) => ({
+        updateImages((currentImages) => currentImages.map((img, i) => ({
             ...img,
             isPrimary: i === index,
-        }));
-        setLocalImages(updated);
-        syncImagesToParent(updated);
+        })));
 
         // thumbnail click → slider chính nhảy theo
         if (navMain?.slickGoTo) {
@@ -156,17 +122,17 @@ export default function ProductImages({ form, setForm }) {
 
     /* ===================== render ===================== */
     return (
-        <>
+        <div className="image-drop-zone" {...dropHandlers}>
             <div className="mb-2 fw-bold">Hình ảnh sản phẩm</div>
 
             {/* ================= MAIN SLIDER ================= */}
             <div className="main-slider mb-4">
-                {localImages.length > 0 ? (
+                {images.length > 0 ? (
                     <Slider {...mainSettings}>
-                        {localImages.map((img, idx) => (
+                        {images.map((img, idx) => (
                             <div key={idx} className="text-center px-2">
                                 <img
-                                    src={resolveImageUrl(img.src)}
+                                    src={resolveImageUrl(img.src || img.imageUrl)}
                                     alt={img.altText || `Ảnh ${idx + 1}`}
                                     className="img-fluid rounded shadow-sm"
                                     style={{
@@ -180,19 +146,18 @@ export default function ProductImages({ form, setForm }) {
                         ))}
                     </Slider>
                 ) : (
-                    <div
-                        className="border border-dashed rounded-3 d-flex align-items-center justify-content-center bg-light text-muted"
-                        style={{ height: '300px', cursor: 'pointer' }}
+                    <button
+                        type="button"
+                        className="btn btn-light w-100 border rounded-3 d-flex align-items-center justify-content-center text-muted"
+                        style={{ height: '300px' }}
                         onClick={handleClickUpload}
                     >
-                        <div className="text-center">
-                            <i className="bi bi-image fs-1"></i>
-                            <p className="mt-3 fs-5">
-                                Nhấp để upload hình ảnh sản phẩm
-                            </p>
-                            <p className="mt-3 fs-5">600x600 - 750x750</p>
-                        </div>
-                    </div>
+                        <span className="text-center">
+                            <i className="bi bi-image fs-1" aria-hidden="true"></i>
+                            <span className="d-block mt-3 fs-5">Kéo thả ảnh hoặc bấm để chọn</span>
+                            <span className="d-block mt-3 fs-5">600x600 - 750x750</span>
+                        </span>
+                    </button>
                 )}
             </div>
 
@@ -200,20 +165,20 @@ export default function ProductImages({ form, setForm }) {
             <input
                 type="file"
                 multiple
-                accept="image/*"
+                accept={IMAGE_ACCEPT}
                 ref={fileInputRef}
                 style={{ display: 'none' }}
                 onChange={handleFileChange}
             />
 
-            {localImages.length > 0 && (
+            {images.length > 0 && (
                 <div className="thumbnail-section mt-4">
                     <Slider {...thumbSettings} className="thumbnail-slider-big">
-                        {localImages.map((img, idx) => (
+                        {images.map((img, idx) => (
                             <div key={idx}>
                                 <div className="position-relative rounded-3 overflow-hidden shadow-lg">
                                     <img
-                                        src={resolveImageUrl(img.src)}
+                                        src={resolveImageUrl(img.src || img.imageUrl)}
                                         alt={img.altText || `Ảnh ${idx + 1}`}
                                         className="img-fluid rounded-3"
                                         style={{
@@ -278,11 +243,15 @@ export default function ProductImages({ form, setForm }) {
                             className="btn btn-outline-primary px-2 py-1 mb-2"
                             onClick={handleClickUpload}
                         >
-                            + Thêm ảnh
+                            Kéo thả ảnh hoặc bấm để chọn
                         </button>
                     </div>
                 </div>
             )}
-        </>
+            {isDragging && (
+                <div className="image-drop-overlay" aria-hidden="true"><span>Thả ảnh vào đây</span></div>
+            )}
+            <div className="text-warning-emphasis small" role="status">{message}</div>
+        </div>
     );
 }

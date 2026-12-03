@@ -8,3 +8,28 @@
     display: flex;
     justify-content: center;
 }
+
+.image-drop-zone {
+    position: relative;
+    isolation: isolate;
+}
+
+.image-drop-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    border: 2px dashed var(--bs-primary);
+    border-radius: var(--bs-border-radius-lg);
+    background-color: rgba(var(--bs-primary-rgb), 0.08);
+    color: var(--bs-primary-text-emphasis);
+    font-weight: 700;
+    pointer-events: none;
+}
+
+.image-drop-overlay > span {
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--bs-border-radius);
+    background-color: var(--bs-primary-bg-subtle);
+}
