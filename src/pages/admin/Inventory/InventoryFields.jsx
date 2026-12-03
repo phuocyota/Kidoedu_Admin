@@ -1,4 +1,4 @@
-import { useCallback, useId, useState } from 'react';
+import { useCallback, useId, useRef, useState } from 'react';
 import AsyncSelect from 'react-select/async';
 import { FormField, Pagination, RequestState } from '../../../components/admin/AdminUI';
 import { getInventoryStock, inventoryApi } from '../../../services/inventory';
@@ -24,44 +24,50 @@ export function SelectField({ label, options, placeholder, ...props }) {
     </FormField>;
 }
 
-export function VariantPicker({ product, variantId, onChange, warehouseId, disabled, required = true, compact = false }) {
-    const productId = useId();
+export const skuLabel = (sku) => [sku.productName, sku.variantName].filter(Boolean).join(' — ');
+
+/**
+ * Một ô tìm SKU (product_detail) duy nhất: gõ "iphone đỏ" → chọn luôn phân loại, không phải chọn sản phẩm rồi chọn biến thể.
+ * value / onChange: option { value: productDetailId, label, variantId, productName, variantName, barcode, trackingType, inventory }.
+ */
+export function SkuPicker({ value, onChange, warehouseId, disabled, compact = false, label = 'Sản phẩm / SKU' }) {
+    const inputId = useId();
     const [failed, setFailed] = useState(false);
-    const findProducts = useCallback(async (input) => {
+    const timer = useRef(null);
+    const search = useCallback(async (input) => {
         setFailed(false);
         try {
-            const { data } = await inventoryApi.getProducts(input.trim());
-            return (data?.data ?? []).map((row) => ({
-                value: row.productId, label: row.productName, variants: row.variants ?? [],
-            }));
+            const { data } = await inventoryApi.searchSkus(input.trim());
+            return (data?.data ?? []).map((row) => ({ ...row, value: row.productDetailId, label: skuLabel(row) }));
         } catch {
             setFailed(true);
             return [];
         }
     }, []);
-    return <div className={compact ? 'admin-variant-stack' : 'admin-field-grid'}>
-        <div className="admin-field">
-            <label htmlFor={productId} className={compact ? 'visually-hidden' : undefined}>Sản phẩm</label>
-            <AsyncSelect inputId={productId} defaultOptions loadOptions={findProducts} value={product}
-                classNamePrefix="admin-select" isClearable isDisabled={disabled}
-                onChange={(option) => onChange(option, '')}
-                placeholder="Tìm tên sản phẩm…" loadingMessage={() => 'Đang tải…'}
-                menuPortalTarget={compact ? document.body : undefined}
-                styles={compact ? { menuPortal: (base) => ({ ...base, zIndex: 1080 }) } : undefined}
-                noOptionsMessage={() => failed ? 'Không tải được sản phẩm. Hãy nhập lại để thử lại.' : 'Không tìm thấy sản phẩm'} />
-        </div>
-        <FormField label={compact ? <span className="visually-hidden">SKU / Biến thể</span> : 'SKU / Biến thể'}>
-            <select className={`form-select${compact ? ' form-select-sm' : ''}`} value={variantId} disabled={disabled || !product} required={required}
-                onChange={(event) => onChange(product, event.target.value)}>
-                <option value="">Chọn biến thể</option>
-                {product?.variants.map((variant) => {
-                    const stock = warehouseId ? getInventoryStock(variant, warehouseId) : null;
-                    return <option key={variant.variantId} value={variant.variantId}>
-                        {variant.variantName}{variant.sku ? ` · ${variant.sku}` : ''}{stock == null ? '' : ` · Tồn ${formatQty(stock)}`}
-                    </option>;
-                })}
-            </select>
-        </FormField>
+    // Gõ liên tục chỉ gọi API sau khi dừng 250ms.
+    const loadOptions = useCallback((input) => new Promise((resolve) => {
+        clearTimeout(timer.current);
+        timer.current = setTimeout(() => search(input).then(resolve), 250);
+    }), [search]);
+    const renderOption = (option, { context }) => {
+        if (context !== 'menu') return option.label;
+        const stock = warehouseId ? getInventoryStock(option, warehouseId) : null;
+        return <div>
+            <div>{option.productName}{option.variantName && <> — <strong>{option.variantName}</strong></>}</div>
+            <small className="text-muted">
+                {[option.barcode, option.unitName, stock == null ? null : `Tồn ${formatQty(stock)}`].filter(Boolean).join(' · ') || `SKU #${option.productDetailId}`}
+            </small>
+        </div>;
+    };
+    return <div className="admin-field">
+        <label htmlFor={inputId} className={compact ? 'visually-hidden' : undefined}>{label}</label>
+        <AsyncSelect inputId={inputId} defaultOptions cacheOptions loadOptions={loadOptions} value={value}
+            classNamePrefix="admin-select" isClearable isDisabled={disabled} formatOptionLabel={renderOption}
+            onChange={(option) => onChange(option ?? null)}
+            placeholder="Tìm SKU: tên, màu, size, mã vạch… (VD: iphone đỏ)" loadingMessage={() => 'Đang tìm…'}
+            menuPortalTarget={compact ? document.body : undefined}
+            styles={compact ? { menuPortal: (base) => ({ ...base, zIndex: 1080 }) } : undefined}
+            noOptionsMessage={() => failed ? 'Không tải được SKU. Hãy nhập lại để thử lại.' : 'Không tìm thấy SKU'} />
     </div>;
 }
 
@@ -128,25 +134,23 @@ function CountBatchPicker({ variantId, selected, onChange, disabled }) {
 }
 
 export function StocktakeProductPicker({ onAdd, disabled, countExtra = false }) {
-    const [product, setProduct] = useState(null);
-    const [variantId, setVariantId] = useState('');
+    const [variant, setVariant] = useState(null);
     const [batch, setBatch] = useState(null);
-    const variant = product?.variants.find((item) => Number(item.variantId) === Number(variantId));
+    const variantId = variant?.productDetailId ?? '';
     const needsBatch = countExtra && ['BATCH', 'BATCH_SERIAL'].includes(variant?.trackingType);
     const add = () => {
         if (!variant || (needsBatch && !batch)) return;
         onAdd({
-            productDetailId: Number(variant.variantId), productName: product.label,
-            detailName: variant.variantName, sku: variant.sku,
+            productDetailId: Number(variant.productDetailId), productName: variant.productName,
+            detailName: variant.variantName, sku: variant.barcode,
             ...(batch && { batchId: batch.id, batchNumber: batch.batchNumber }),
         });
-        setVariantId('');
+        setVariant(null);
         setBatch(null);
     };
     return <div className="admin-picker">
         <div>
-            <VariantPicker product={product} variantId={variantId} required={false} disabled={disabled}
-                onChange={(option, id) => { setProduct(option); setVariantId(id); setBatch(null); }} />
+            <SkuPicker value={variant} disabled={disabled} onChange={(option) => { setVariant(option); setBatch(null); }} />
             {needsBatch && <CountBatchPicker key={variantId} variantId={variantId} selected={batch} onChange={setBatch} disabled={disabled} />}
         </div>
         <button type="button" className="btn btn-outline-primary" disabled={disabled || !variant || (needsBatch && !batch)} onClick={add}>Thêm SKU</button>

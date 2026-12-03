@@ -4,17 +4,18 @@ import { getAuthInfo } from '../../../utils/getAuthInfo';
 import SupplierCreateModal from './SupplierCreateModal';
 import { getInventoryStock, inventoryApi } from '../../../services/inventory';
 import { FormField, FormSection, RequestState } from '../../../components/admin/AdminUI';
-import { AvailableBatchStock, BatchField, SelectField, VariantPicker, WarehouseField } from './InventoryFields';
+import { AvailableBatchStock, BatchField, SelectField, SkuPicker, WarehouseField } from './InventoryFields';
 import { adjustmentReasons, describeDocument, documentForms, formatCost, formatDateTime, formatQty, issueTypes, receiptReasons, referenceTypes } from './inventoryFormData';
 import { useLegacyInventory } from './InventoryPlatform';
 import { useDocumentKey, useInventoryAction, useInventoryQuery } from './inventoryHooks';
 
 const newRow = (id) => ({
-    id, product: null, variantId: '', quantity: '1', unitCost: '',
+    id, sku: null, variantId: '', quantity: '1', unitCost: '',
     batchNumber: '', manufacturedOn: '', expiresOn: '', batchId: '', direction: 'IN',
 });
 
-const getVariant = (line) => line.product?.variants.find((variant) => Number(variant.variantId) === Number(line.variantId));
+// Mỗi dòng lưu thẳng SKU (product_detail_id) chọn từ ô tìm kiếm.
+const getVariant = (line) => line.sku;
 const selectedSupplier = (suppliers, supplier) => suppliers.some((item) => Number(item.supplierId) === Number(supplier?.supplierId))
     ? suppliers : supplier ? [...suppliers, supplier] : suppliers;
 
@@ -71,7 +72,7 @@ export default function InventoryModal({ warehouseId: initialWarehouse, kind, wa
             return action.setError('Nhập hàng khách trả lại: hãy nhập mã đơn hàng tham chiếu (VD: DH0012).');
         }
         if (lines.some((line) => !line.variantId || !Number.isSafeInteger(Number(line.quantity)) || Number(line.quantity) <= 0)) {
-            return action.setError('Hãy chọn biến thể và nhập số lượng nguyên lớn hơn 0 cho từng dòng.');
+            return action.setError('Hãy chọn SKU và nhập số lượng nguyên lớn hơn 0 cho từng dòng.');
         }
         if (receipt && lines.some((line) => line.unitCost === '' || !Number.isFinite(Number(line.unitCost)) || Number(line.unitCost) < 0)) {
             return action.setError('Hãy nhập đơn giá từ 0 trở lên cho từng dòng.');
@@ -227,8 +228,8 @@ export default function InventoryModal({ warehouseId: initialWarehouse, kind, wa
             return <div className="admin-line" role="group" aria-label={`Dòng ${index + 1}`} key={line.id}>
                 <span className="admin-line-no">{index + 1}</span>
                 <div className="admin-line-product">
-                    <VariantPicker compact product={line.product} variantId={line.variantId} warehouseId={warehouseId} disabled={action.pending}
-                        onChange={(product, variantId) => changeLine(line.id, { product, variantId, batchId: '' })} />
+                    <SkuPicker compact value={line.sku} warehouseId={warehouseId} disabled={action.pending}
+                        onChange={(sku) => changeLine(line.id, { sku, variantId: sku?.productDetailId ?? '', batchId: '' })} />
                 </div>
                 {adjustment && <label className="admin-line-cell">
                     <span className="admin-line-label">Hướng</span>

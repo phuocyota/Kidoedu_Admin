@@ -18,6 +18,8 @@ export const inventoryApi = {
     getSuppliers: (signal) => client.get('/suppliers', { signal }),
     listSuppliers: (params, signal) => client.get('/suppliers', { params, signal }),
     getProducts: (q) => client.get('/products/admin-inventory-receipt', { params: { q, limit: 30 } }),
+    /** Tìm thẳng SKU (product_detail): "iphone đỏ" → các phân loại khớp mọi từ khoá. */
+    searchSkus: (q, signal) => client.get('/products/admin-inventory-skus', { params: { q, limit: 30 }, signal }),
     getWarehouses: requestWarehouses,
     batches: (variantId, signal) => client.get(`/inventory-batches/variant/${variantId}`, { signal }),
     documents: (params, signal) => client.get('/inventory-documents', { params, signal }),
