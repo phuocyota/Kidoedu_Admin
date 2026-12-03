@@ -114,7 +114,19 @@ export default function OrderManager() {
         };
     }, [page, filters, q]);
 
-
+    // Realtime: có đơn mới / đổi trạng thái / đã thanh toán → tải lại danh sách (gộp các sự kiện dồn dập).
+    useEffect(() => {
+        let timer = null;
+        const reload = () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => fetchOrders(), 800);
+        };
+        window.addEventListener('realtime:order', reload);
+        return () => {
+            clearTimeout(timer);
+            window.removeEventListener('realtime:order', reload);
+        };
+    }, [page, filters, q]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const deleteOrder = async (id) => {
         if (!window.confirm("Bạn chắc chắn muốn xóa đơn hàng này?")) return;

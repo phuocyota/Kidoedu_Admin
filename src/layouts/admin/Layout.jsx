@@ -8,6 +8,7 @@ import { sidebarPreferenceKey } from '../../constants/site';
 import { isInventoryPath } from '../../constants/inventoryNavigation';
 import { useInventoryNavigation, useLegacyInventory } from '../../pages/admin/Inventory/InventoryPlatform';
 import Header from './Header';
+import { useOrderRealtime } from '../../hooks/useOrderRealtime';
 import Sidebar from './Sidebar';
 import './AdminLayout.css';
 import './AdminTheme.css';
@@ -34,6 +35,7 @@ export default function Layout({ title }) {
     };
     const mobileNav = useRef(null);
     const [forbidden, setForbidden] = useState(false);
+    const [orderNotice, clearOrderNotice] = useOrderRealtime();
 
     useEffect(() => {
         const notifyForbidden = () => setForbidden(true);
@@ -60,6 +62,9 @@ export default function Layout({ title }) {
         <div className={`kido-admin${collapsed ? ' kido-admin--collapsed' : ''}`}>
             <Snackbar open={forbidden} autoHideDuration={4000} onClose={() => setForbidden(false)}
                 message="Không có quyền" anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} />
+            <Snackbar key={orderNotice?.key} open={!!orderNotice} autoHideDuration={6000} onClose={clearOrderNotice}
+                message={orderNotice?.message} anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+                action={<Link className="btn btn-sm btn-light" to="/orders" onClick={clearOrderNotice}>Xem</Link>} />
             <div className="kido-desktop-nav"><Sidebar collapsed={collapsed} onCollapse={toggleSidebar} /></div>
             <dialog
                 className="kido-mobile-nav"
