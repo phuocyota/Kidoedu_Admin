@@ -27,7 +27,7 @@ const readImage = (file) => new Promise((resolve, reject) => {
     reader.readAsDataURL(file);
 });
 
-export default function ProductImages({ form, setForm }) {
+export default function ProductImages({ form, setForm, hideTitle = false }) {
     const [navMain, setNavMain] = useState(null);
     const [navThumb, setNavThumb] = useState(null);
     const fileInputRef = useRef(null);
@@ -126,7 +126,7 @@ export default function ProductImages({ form, setForm }) {
     /* ===================== render ===================== */
     return (
         <div className="image-drop-zone" {...dropHandlers}>
-            <div className="mb-2 fw-bold">Hình ảnh sản phẩm</div>
+            {!hideTitle && <div className="mb-2 fw-bold">Hình ảnh sản phẩm</div>}
 
             {/* ================= MAIN SLIDER ================= */}
             <div className="main-slider mb-4">

@@ -1,0 +1,37 @@
+/* Form thêm sản phẩm (FormCreate) */
+.product-form-modal .pf-body { background: var(--kido-bg, #f1f5f9); }
+
+.product-form-modal .pf-section .card-header { background: #fff; border-bottom-color: var(--kido-line, #e2e8f0); }
+
+.product-form-modal .pf-step {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--kido-blue-tint, #eff6ff);
+    color: var(--kido-primary, #2563eb);
+    font-size: .8rem;
+    font-weight: 700;
+}
+
+/* Cột phải bám theo khi cuộn form dài */
+@media (min-width: 992px) {
+    .product-form-modal .pf-aside { position: sticky; top: 0; }
+}
+
+/* Viền Quill đồng bộ với form-control */
+.product-form-modal .pf-editor .ql-toolbar { border-color: #cbd8e1; border-radius: 8px 8px 0 0; background: #f9fbfc; }
+.product-form-modal .pf-editor .ql-container { border-color: #cbd8e1; border-radius: 0 0 8px 8px; font-size: .92rem; }
+.product-form-modal .pf-editor .ql-editor { min-height: 110px; }
+.product-form-modal .pf-editor.is-invalid :is(.ql-toolbar, .ql-container) { border-color: var(--bs-danger); }
+
+.product-form-modal .pf-tabs .nav-link { padding: .35rem .8rem; }
+
+.product-form-modal .pf-switch .form-check-input { margin-top: .2rem; }
+
+.product-form-modal .pf-footer { flex-wrap: wrap; gap: .5rem; }
+.product-form-modal .pf-footer > * { margin: 0; }
+.product-form-modal .pf-checklist { font-size: .82rem; color: var(--kido-muted, #52647d); }
+.product-form-modal .pf-checklist li.is-done { color: var(--bs-success); }
