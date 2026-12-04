@@ -5,6 +5,7 @@ import api from "../../../utils/axiosClient";
 import CategorySelect from "../../../components/admin/Categories/CategorySelect";
 import ProductImages from "../../../components/admin/FormEdit/ProductImages";
 import RichTextEditor from "../../../components/admin/RichTextEditor";
+import HighlightTagsInput from "../../../components/admin/ProductTags/HighlightTagsInput";
 import ProductOptionsSection from "../../../components/admin/ProductOptions/ProductOptionsSection";
 import { buildDetailsPayload, emptyOptionsState, validateOptionsState } from "../../../components/admin/ProductOptions/optionModel";
 
@@ -40,7 +41,7 @@ const splitLines = (text = "") =>
 // Nội dung chữ thật của HTML từ RichTextEditor (Quill để "<p><br></p>" khi trống).
 const plainText = (html = "") => String(html).replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").trim();
 
-const emptyForm = { productName: "", shortDescription: "", longDescription: "", origin: "", images: [], userManual: "", cautionNotes: "" };
+const emptyForm = { productName: "", shortDescription: "", longDescription: "", tags: [], images: [], userManual: "", cautionNotes: "" };
 
 /* =========================================================================
    SMALL PIECES
@@ -138,7 +139,7 @@ export default function FormCreate({ onProductAdded }) {
             formData.append("productName", form.productName.trim());
             formData.append("shortDescription", form.shortDescription || "");
             formData.append("longDescription", form.longDescription || "");
-            formData.append("origin", form.origin.trim());
+            formData.append("tags", JSON.stringify(form.tags));
             formData.append("status", String(statusCreate));
             if (categoryId) formData.append("categoryId", String(categoryId));
             formData.append("createdBy", String(auth.role.id));
@@ -324,15 +325,7 @@ export default function FormCreate({ onProductAdded }) {
                                         </div>
 
                                         <div className={canEditStatus ? "mb-3" : ""}>
-                                            <label className="form-label" htmlFor="new-product-highlight">Highlight</label>
-                                            <input
-                                                id="new-product-highlight"
-                                                className="form-control"
-                                                placeholder="VD: Hàng chính hãng, bảo hành 12 tháng"
-                                                value={form.origin}
-                                                disabled={isSaving}
-                                                onChange={(e) => setField("origin")(e.target.value)}
-                                            />
+                                            <HighlightTagsInput value={form.tags} onChange={setField("tags")} disabled={isSaving} />
                                         </div>
 
                                         {canEditStatus && (

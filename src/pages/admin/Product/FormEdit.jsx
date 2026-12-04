@@ -3,6 +3,7 @@ import api from "../../../utils/axiosClient";
 import ProductImages from "../../../components/admin/FormEdit/ProductImages";
 import RichTextEditor from "../../../components/admin/RichTextEditor";
 import CategorySelect from "../../../components/admin/Categories/CategorySelect";
+import HighlightTagsInput from "../../../components/admin/ProductTags/HighlightTagsInput";
 import ProductOptionsSection from "../../../components/admin/ProductOptions/ProductOptionsSection";
 import {
     buildDetailsPayload,
@@ -57,7 +58,7 @@ export default function ModalEditProduct({
     const [optionsStatus, setOptionsStatus] = useState("idle"); // idle | loading | ready | error
     const [categoryId, setCategoryId] = useState(null);
     const [statusEdu, setStatusEdu] = useState(0);
-    const [origin, setOrigin] = useState("");
+    const [tags, setTags] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState("");
     // ================= SYNC PRODUCT -> FORM =================
@@ -74,7 +75,7 @@ export default function ModalEditProduct({
         });
         setPrice(product.price ?? "");
         setCategoryId(product.category?.categoryId ?? null);
-        setOrigin(product.origin ?? "");
+        setTags((product.tags ?? []).map((t) => t.name));
         setStatusEdu(product.status ?? 0);
     };
 
@@ -94,7 +95,7 @@ export default function ModalEditProduct({
 
         setPrice(product.price || "");
         setCategoryId(product.category?.categoryId || null);
-        setOrigin(product.origin || "");
+        setTags((product.tags || []).map((t) => t.name));
         setStatusEdu(product.status || 0);
     }, [product]);
 
@@ -147,7 +148,7 @@ export default function ModalEditProduct({
         formData.append("productName", (form.productName || "").trim());
         if (categoryId) formData.append("category_id", String(categoryId));
         formData.append("price", String(Number(price) || 0));
-        formData.append("origin", (origin || "").trim());
+        formData.append("tags", JSON.stringify(tags));
         formData.append("status", String(statusEdu));
         formData.append("shortDescription", form.shortDescription || "");
         formData.append("longDescription", form.longDescription || "");
@@ -381,19 +382,7 @@ export default function ModalEditProduct({
                                 )}
 
                                 <div className="mb-3 text-start">
-                                    <label className="form-label" htmlFor="edit-product-highlight">
-                                        Highlight
-                                    </label>
-                                    <input
-                                        id="edit-product-highlight"
-                                        type="text"
-                                        className="form-control"
-                                        placeholder="VD: Hàng chính hãng, bảo hành 12 tháng"
-                                        value={origin}
-                                        onChange={(e) =>
-                                            setOrigin(e.target.value)
-                                        }
-                                    />
+                                    <HighlightTagsInput value={tags} onChange={setTags} disabled={isLoading} />
                                 </div>
                             </div>
                         </div>
