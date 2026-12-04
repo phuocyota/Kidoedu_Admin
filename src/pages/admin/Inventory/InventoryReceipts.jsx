@@ -152,10 +152,7 @@ export default function InventoryReceipts({ kind }) {
         <div className="card shadow-sm">
             <div className="card-body">
                 <div className="d-flex flex-wrap gap-2 justify-content-between align-items-start mb-3">
-                    <div>
-                        <h2 className="h5 mb-1">{issue ? 'Phiếu xuất kho' : 'Phiếu nhập kho'}{activeWarehouse ? ` · ${activeWarehouse.warehouseName}` : ''}</h2>
-                        <Link to="/ware-house">Danh sách kho</Link>
-                    </div>
+                    <h2 className="h5 mb-0">{issue ? 'Phiếu xuất kho' : 'Phiếu nhập kho'}{activeWarehouse ? ` · ${activeWarehouse.warehouseName}` : ''}</h2>
                     {hasPermission(['inventory.create']) && <Link className="btn btn-primary"
                         to={{ pathname: 'new', search: warehouseId ? `?warehouseId=${warehouseId}` : '' }}>
                         {issue ? 'Tạo phiếu xuất kho' : 'Tạo phiếu nhập kho'}
