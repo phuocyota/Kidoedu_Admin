@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Modal } from "bootstrap/dist/js/bootstrap.bundle.min.js";
-import axios from "axios";
+import api from "../../../utils/axiosClient";
 
 import CategorySelect from "../../../components/admin/Categories/CategorySelect";
 import ProductImages from "../../../components/admin/FormEdit/ProductImages";
@@ -156,7 +156,7 @@ export default function FormCreate({ onProductAdded }) {
             formData.append("userManual", JSON.stringify({ pdf: null, video: null, steps: splitLines(form.userManual) }));
             formData.append("cautionNotes", JSON.stringify(splitLines(form.cautionNotes)));
 
-            const res = await axios.post(`${process.env.REACT_APP_API_URL}/products`, formData);
+            const res = await api.post("/products", formData);
 
             onProductAdded?.(res.data?.data ?? res.data);
             const savedName = form.productName.trim();
@@ -254,7 +254,7 @@ export default function FormCreate({ onProductAdded }) {
                                 </Section>
 
                                 <Section step="2" title="Đơn vị tính, option & giá bán" hint="Thêm nhóm option (Màu, Size…) nếu sản phẩm bán theo nhiều loại.">
-                                    <ProductOptionsSection value={optionsState} onChange={setOptionsState} disabled={isSaving} promo={false} />
+                                    <ProductOptionsSection value={optionsState} onChange={setOptionsState} disabled={isSaving} promo={false} barcode={false} />
                                 </Section>
 
                                 <Section step="3" title="Nội dung chi tiết" hint="Không bắt buộc">

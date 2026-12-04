@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import FormCreate from "./FormCreate";
-import axios from "axios";
+import api from "../../../utils/axiosClient";
 import FormEdit from "./FormEdit";
 import { fetchAllProductsApiForAdmin } from "../../../services/Product";
 import FormInventory from "../../../components/admin/FormInventory";
@@ -152,8 +152,8 @@ export default function ProductManagement() {
         const deleteBy = getAuthInfo();
 
         try {
-            await axios.delete(
-                `${process.env.REACT_APP_API_URL}/products/${id}`,
+            await api.delete(
+                `/products/${id}`,
                 {
                     data: {
                         deleteBy: deleteBy.role.id

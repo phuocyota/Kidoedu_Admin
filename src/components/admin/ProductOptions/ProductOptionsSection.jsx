@@ -177,7 +177,7 @@ function OptionEditor({ option, index, library, usedAttributeIds, onPatch, onRem
 }
 
 /* ============================ bảng option ============================ */
-function RowInputs({ name, row, onRow, disabled, extra, promo }) {
+function RowInputs({ name, row, onRow, disabled, extra, promo, barcode }) {
     return (
         <tr className={row.removed ? "opacity-50" : undefined}>
             <td className="fw-semibold">
@@ -196,10 +196,12 @@ function RowInputs({ name, row, onRow, disabled, extra, promo }) {
                         value={row.promoPrice} disabled={disabled || row.removed} onChange={(e) => onRow({ promoPrice: e.target.value })} />
                 </td>
             )}
-            <td>
-                <input className="form-control form-control-sm" aria-label={`Barcode ${name}`}
-                    value={row.barcode} disabled={disabled || row.removed} onChange={(e) => onRow({ barcode: e.target.value })} />
-            </td>
+            {barcode && (
+                <td>
+                    <input className="form-control form-control-sm" aria-label={`Barcode ${name}`}
+                        value={row.barcode} disabled={disabled || row.removed} onChange={(e) => onRow({ barcode: e.target.value })} />
+                </td>
+            )}
             <td className="text-center">
                 <input type="checkbox" className="form-check-input" aria-label={`Đang bán ${name}`}
                     checked={row.active} disabled={disabled || row.removed} onChange={(e) => onRow({ active: e.target.checked })} />
@@ -212,9 +214,9 @@ function RowInputs({ name, row, onRow, disabled, extra, promo }) {
 /* ============================ section ============================ */
 /**
  * value: state từ optionModel (emptyOptionsState / stateFromProduct); onChange: setState (nhận updater).
- * promo: hiện giá khuyến mãi + thời gian KM (form tạo sản phẩm tắt).
+ * promo: hiện giá khuyến mãi + thời gian KM; barcode: hiện cột barcode (form tạo sản phẩm tắt cả hai).
  */
-export default function ProductOptionsSection({ value, onChange, disabled = false, promo = true }) {
+export default function ProductOptionsSection({ value, onChange, disabled = false, promo = true, barcode = true }) {
     const id = useId();
     const library = useOptionLibrary();
     const [bulk, setBulk] = useState({ price: "", promoPrice: "" });
@@ -316,7 +318,7 @@ export default function ProductOptionsSection({ value, onChange, disabled = fals
                                 <th>Option</th>
                                 <th style={{ width: 130 }}>Giá bán</th>
                                 {promo && <th style={{ width: 130 }}>Giá KM</th>}
-                                <th style={{ width: 140 }}>Barcode</th>
+                                {barcode && <th style={{ width: 140 }}>Barcode</th>}
                                 <th style={{ width: 70 }} className="text-center">Đang bán</th>
                                 {visibleLegacy.length > 0 && <th style={{ width: 70 }} />}
                             </tr>
@@ -324,11 +326,11 @@ export default function ProductOptionsSection({ value, onChange, disabled = fals
                         <tbody>
                             {rows.map((r) => (
                                 <RowInputs key={r.sig || "default"} name={r.name} row={r.row} disabled={disabled}
-                                    promo={promo} onRow={(p) => setRow(r.sig, p)} extra={visibleLegacy.length > 0 ? <td /> : null} />
+                                    promo={promo} barcode={barcode} onRow={(p) => setRow(r.sig, p)} extra={visibleLegacy.length > 0 ? <td /> : null} />
                             ))}
                             {visibleLegacy.map((r) => (
                                 <RowInputs key={r.key} name={`${r.name} (option cũ)`} row={r} disabled={disabled}
-                                    promo={promo} onRow={(p) => setLegacy(r.key, p)}
+                                    promo={promo} barcode={barcode} onRow={(p) => setLegacy(r.key, p)}
                                     extra={
                                         <td>
                                             <button type="button" className={`btn btn-sm ${r.removed ? "btn-outline-secondary" : "btn-outline-danger"}`}
