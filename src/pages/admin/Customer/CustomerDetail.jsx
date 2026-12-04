@@ -3,7 +3,7 @@ import { ArrowLeft, CalendarDays, Copy, ShoppingBag, Wallet } from 'lucide-react
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { DataTable, PageHeader, RequestState, StatCard, StatusBadge } from '../../../components/admin/AdminUI';
 import { customersApi } from '../../../services/customers';
-import { customerEyebrow, customerName, CustomerTypeBadge, formatAddress, formatCurrency, formatDate, formatNumber } from './CustomerFields';
+import { AccountBadge, customerEyebrow, customerName, CustomerTypeBadge, formatAddress, formatCurrency, formatDate, formatNumber } from './CustomerFields';
 import { useCustomerQuery } from './customerQuery';
 
 const orderStatuses = {
@@ -52,14 +52,16 @@ function CustomerInfo({ customer }) {
                 <div><dt>Email</dt><dd>{customer.email || '—'}</dd></div>
                 <div><dt>SĐT</dt><dd>{customer.phoneNumber || '—'}</dd></div>
                 <div><dt>Loại</dt><dd><CustomerTypeBadge type={customer.customerType} /></dd></div>
+                <div><dt>Tài khoản</dt><dd><AccountBadge hasAccount={customer.hasAccount} />
+                    {customer.username && <span className="ms-2 text-muted">{customer.username}</span>}</dd></div>
                 {customer.customerType === 'business' && <>
-                    <div><dt>Công ty</dt><dd>{customer.companyName || customer.profileBusiness?.companyName || '—'}</dd></div>
-                    <div><dt>Mã số thuế</dt><dd>{customer.taxId || customer.profileBusiness?.taxId || '—'}</dd></div>
+                    <div><dt>Công ty</dt><dd>{customer.companyName || '—'}</dd></div>
+                    <div><dt>Mã số thuế</dt><dd>{customer.taxId || '—'}</dd></div>
                 </>}
                 <div><dt>Ngày tạo</dt><dd>{formatDate(customer.createdAt)}</dd></div>
-                <div><dt>Xác thực email</dt><dd><StatusBadge tone={customer.emailVerified ? 'positive' : 'neutral'}>
+                {customer.hasAccount && <div><dt>Xác thực email</dt><dd><StatusBadge tone={customer.emailVerified ? 'positive' : 'neutral'}>
                     {customer.emailVerified ? 'Đã xác thực' : 'Chưa xác thực'}
-                </StatusBadge></dd></div>
+                </StatusBadge></dd></div>}
             </dl>
             <div role="status" className={copyStatus ? 'small mt-2' : 'visually-hidden'}>{copyStatus}</div>
         </div>
@@ -79,19 +81,21 @@ export default function CustomerDetail() {
         <PageHeader title={customer ? customerName(customer) : 'Chi tiết khách hàng'} eyebrow={customerEyebrow} />
         {(request.loading || request.error) && <div className="card"><RequestState {...request} /></div>}
         {customer && <>
-            <CustomerInfo key={customer.userId} customer={customer} />
+            <CustomerInfo key={customer.customerId} customer={customer} />
             <div className="admin-stat-grid mb-3">
                 <StatCard icon={ShoppingBag} label="Số đơn" value={formatNumber(customer.orderCount)} />
                 <StatCard icon={Wallet} tone="green" label="Tổng chi tiêu" value={formatCurrency(customer.totalSpent)} />
                 <StatCard icon={CalendarDays} tone="indigo" label="Đơn gần nhất" value={formatDate(customer.lastOrderAt)} />
             </div>
             <section className="card mb-3">
-                <h2 className="card-header h6 mb-0">Địa chỉ giao hàng</h2>
+                <h2 className="card-header h6 mb-0">Sổ địa chỉ giao hàng</h2>
                 {customer.addresses.length ? <ul className="list-group list-group-flush">
                     {customer.addresses.map((address) => <li className="list-group-item" key={address.addressId}>
                         <div className="d-flex align-items-center flex-wrap gap-2">
+                            <span className="small text-muted">Người nhận:</span>
                             <strong>{address.fullName}</strong>
                             {address.phoneNumber && <span className="text-muted">{address.phoneNumber}</span>}
+                            {address.label && <StatusBadge tone="neutral">{address.label}</StatusBadge>}
                             {address.isDefault && <StatusBadge tone="info">Mặc định</StatusBadge>}
                         </div>
                         <div>{formatAddress(address) || '—'}</div>

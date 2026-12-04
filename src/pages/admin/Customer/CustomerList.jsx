@@ -3,11 +3,11 @@ import { UsersRound } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { DataTable, PageHeader, Pagination, RequestState, SearchField, StatCard, Toolbar } from '../../../components/admin/AdminUI';
 import { customersApi } from '../../../services/customers';
-import { customerEyebrow, customerName, customerTypes, CustomerTypeBadge, formatCurrency, formatDate, formatNumber } from './CustomerFields';
+import { AccountBadge, accountFilters, customerEyebrow, customerName, customerTypes, CustomerTypeBadge, formatCurrency, formatDate, formatNumber } from './CustomerFields';
 import { useCustomerQuery } from './customerQuery';
 
 const pageSizes = [20, 50, 100];
-const customerId = (customer) => customer.userId;
+const customerId = (customer) => customer.customerId;
 
 const columns = [
     { key: 'name', label: 'Khách hàng', render: (row) => <>
@@ -16,6 +16,7 @@ const columns = [
     </> },
     { key: 'phoneNumber', label: 'SĐT', className: 'text-nowrap' },
     { key: 'customerType', label: 'Loại', className: 'text-nowrap', render: (row) => <CustomerTypeBadge type={row.customerType} /> },
+    { key: 'hasAccount', label: 'Tài khoản', className: 'text-nowrap', render: (row) => <AccountBadge hasAccount={row.hasAccount} /> },
     { key: 'orderCount', label: 'Số đơn', render: (row) => formatNumber(row.orderCount) },
     { key: 'totalSpent', label: 'Tổng chi tiêu', className: 'text-end text-nowrap', render: (row) => formatCurrency(row.totalSpent) },
     { key: 'lastOrderAt', label: 'Đơn gần nhất', render: (row) => formatDate(row.lastOrderAt) },
@@ -27,14 +28,16 @@ export default function CustomerList() {
     const keyword = params.get('keyword')?.trim() ?? '';
     const type = params.get('customerType');
     const customerType = Object.hasOwn(customerTypes, type) ? type : '';
+    const account = params.get('hasAccount');
+    const hasAccount = Object.hasOwn(accountFilters, account) ? account : '';
     const requestedPage = Number(params.get('page'));
     const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
     const requestedLimit = Number(params.get('limit'));
     const limit = pageSizes.includes(requestedLimit) ? requestedLimit : pageSizes[0];
 
     const load = useCallback((signal) => customersApi.list({
-        keyword: keyword || undefined, customerType: customerType || undefined, page, limit,
-    }, signal), [keyword, customerType, page, limit]);
+        keyword: keyword || undefined, customerType: customerType || undefined, hasAccount: hasAccount || undefined, page, limit,
+    }, signal), [keyword, customerType, hasAccount, page, limit]);
     const { data: response, ...request } = useCustomerQuery(load, 'Không tải được danh sách khách hàng.');
     const rows = response?.data ?? [];
     const meta = response?.meta;
@@ -56,7 +59,7 @@ export default function CustomerList() {
 
     const tableColumns = [...columns, {
         key: 'detail', label: 'Thao tác', render: (row) => <Link className="btn btn-sm btn-outline-secondary"
-            to={`/customers/${row.userId}`} state={{ listSearch: params.toString() }} aria-label={`Xem ${customerName(row)}`}>
+            to={`/customers/${row.customerId}`} state={{ listSearch: params.toString() }} aria-label={`Xem ${customerName(row)}`}>
             Xem
         </Link>,
     }];
@@ -64,7 +67,7 @@ export default function CustomerList() {
     return <section className="admin-page">
         <PageHeader title="Khách hàng" eyebrow={customerEyebrow} />
         {meta && <div className="admin-stat-grid mb-3">
-            <StatCard icon={UsersRound} label={keyword || customerType ? 'Khách hàng khớp bộ lọc' : 'Tổng số khách hàng'}
+            <StatCard icon={UsersRound} label={keyword || customerType || hasAccount ? 'Khách hàng khớp bộ lọc' : 'Tổng số khách hàng'}
                 value={formatNumber(meta.totalItems)} />
         </div>}
         <div className="card">
@@ -74,8 +77,13 @@ export default function CustomerList() {
                     <button type="submit" className="btn btn-accent">Tìm</button>
                     <select className="form-select" aria-label="Loại khách hàng" value={customerType}
                         onChange={(event) => updateParams({ customerType: event.target.value, page: null })}>
-                        <option value="">Tất cả</option>
+                        <option value="">Tất cả loại</option>
                         {Object.entries(customerTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                    </select>
+                    <select className="form-select" aria-label="Tài khoản đăng nhập" value={hasAccount}
+                        onChange={(event) => updateParams({ hasAccount: event.target.value, page: null })}>
+                        <option value="">Tất cả tài khoản</option>
+                        {Object.entries(accountFilters).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                     </select>
                     <select className="form-select" aria-label="Số bản ghi mỗi trang" value={limit}
                         onChange={(event) => updateParams({ limit: Number(event.target.value), page: null })}>

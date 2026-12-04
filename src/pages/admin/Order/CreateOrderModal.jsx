@@ -203,7 +203,7 @@ export default function CreateOrderModal({ show, onClose, onCreated }) {
         if (saving) return;
         setError("");
         const userPayload = buildUserPayload();
-        if (!userPayload.email.trim() || !userPayload.username.trim()) return setError("Hãy nhập tên và email khách hàng.");
+        if (!userPayload.username?.trim() || !userPayload.address.phone_number?.trim()) return setError("Hãy nhập tên và số điện thoại khách hàng.");
         if (!items.length) return setError("Hãy thêm ít nhất một sản phẩm.");
         setSaving(true);
         try {
@@ -211,14 +211,13 @@ export default function CreateOrderModal({ show, onClose, onCreated }) {
             const payload = {
                 ...userPayload,
                 username: userPayload.username.trim(),
-                email: userPayload.email.trim(),
+                email: userPayload.email?.trim() || undefined,
                 paymentMethod,
                 items: items.map(it => ({
                     variantId: it.variantId || null,
                     productId: it.productId,
                     quantity: it.quantity,
-                    pricePerUnit: Number(it.price),
-                    attributes: it.attributes || {}
+                    pricePerUnit: Number(it.price)
                 }))
             };
 
