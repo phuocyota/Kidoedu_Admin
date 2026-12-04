@@ -16,7 +16,7 @@ const fields = { type: '', supplierId: '', fromDate: '', toDate: '', minTotal: '
 
 /** Danh sách phiếu nhập (kind=receipt) hoặc phiếu xuất (kind=issue); tạo phiếu mở màn <list>/new. */
 export default function InventoryReceipts({ kind }) {
-    const [searchParams] = useSearchParams();
+    const [searchParams, setSearchParams] = useSearchParams();
     const location = useLocation();
     const navigate = useNavigate();
     const warehouseId = Number(searchParams.get('warehouseId')) || undefined;
@@ -100,6 +100,15 @@ export default function InventoryReceipts({ kind }) {
         return () => controller.abort();
     }, [kind, issue, warehouseId, page, q, filters, filterError, requestKey]);
 
+    const changeWarehouse = (value) => {
+        const next = new URLSearchParams(searchParams);
+        if (value) next.set('warehouseId', value); else next.delete('warehouseId');
+        setSearchParams(next, { replace: true });
+        setPage(1);
+    };
+    const warehouseName = (row) => row.warehouse?.warehouseName
+        ?? warehouses.find((warehouse) => Number(warehouse.warehouseId) === Number(row.warehouseId))?.warehouseName ?? '—';
+
     const setField = (name, value) => {
         setFilters((current) => ({ ...current, [name]: value }));
         setPage(1);
@@ -129,6 +138,7 @@ export default function InventoryReceipts({ kind }) {
         { key: 'date', label: 'Ngày hạch toán', render: (row) => formatDate(issue ? row.issueDate : row.receiptDate || row.createdAt) },
         { key: 'code', label: 'Số chứng từ', render: (row) => <button type="button" className="btn btn-link p-0 text-nowrap"
             disabled={opening} onClick={() => openDetail(row)}>{issue ? row.issueCode : row.receiptCode}</button> },
+        { key: 'warehouse', label: 'Kho', render: (row) => <span className="text-nowrap">{warehouseName(row)}</span> },
         { key: 'note', label: 'Diễn giải', render: (row) => row.note || '—' },
         { key: 'type', label: 'Loại', render: (row) => issue || row.type === 'export' ? 'Xuất kho' : 'Nhập kho' },
         ...(!issue ? [
@@ -172,6 +182,11 @@ export default function InventoryReceipts({ kind }) {
             </>}>
                 <SearchField label="Tìm kiếm phiếu kho" placeholder={issue ? 'Tìm mã phiếu xuất' : 'Tìm mã phiếu hoặc nhà cung cấp'}
                     value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} />
+                <select className="form-select" aria-label="Kho" value={warehouseId ?? ''}
+                    onChange={(event) => changeWarehouse(event.target.value)}>
+                    <option value="">Tất cả kho</option>
+                    {warehouses.map((warehouse) => <option key={warehouse.warehouseId} value={warehouse.warehouseId}>{warehouse.warehouseName}</option>)}
+                </select>
                 {!issue && <>
                     <select className="form-select" aria-label="Nhà cung cấp" value={filters.supplierId}
                         onChange={(event) => setField('supplierId', event.target.value)}>

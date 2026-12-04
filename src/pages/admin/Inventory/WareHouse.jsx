@@ -28,7 +28,6 @@ export default function WarehouseList() {
     const [pending, setPending] = useState(false);
     const dialog = useRef(null);
     const [days, setDays] = useState(30);
-    const [scope, setScope] = useState('');
     const [overview, setOverview] = useState(null);
     const [overviewLoading, setOverviewLoading] = useState(true);
     const [overviewError, setOverviewError] = useState('');
@@ -60,14 +59,14 @@ export default function WarehouseList() {
         const controller = new AbortController();
         setOverviewLoading(true);
         setOverviewError('');
-        getWarehouseOverview({ from: businessDay(1 - days), to: businessDay(), warehouseId: scope || undefined }, controller.signal)
+        getWarehouseOverview({ from: businessDay(1 - days), to: businessDay(), }, controller.signal)
             .then((data) => setOverview(data))
             .catch((error) => {
                 if (!controller.signal.aborted) setOverviewError(error.response?.data?.message || 'Không tải được số liệu tổng quan kho.');
             })
             .finally(() => { if (!controller.signal.aborted) setOverviewLoading(false); });
         return () => controller.abort();
-    }, [days, scope, overviewVersion]);
+    }, [days, overviewVersion]);
 
     const refreshAll = () => {
         load();
@@ -111,12 +110,8 @@ export default function WarehouseList() {
 
     return (
         <section className="admin-page">
-            <PageHeader title="Tổng quan kho" description="Số dư hiện tại, biến động nhập xuất và cảnh báo của kho."
+            <PageHeader title="Tổng quan kho" description="Số dư, biến động nhập xuất và cảnh báo, cộng gộp tất cả kho."
                 actions={<>
-                    <select className="form-select w-auto" aria-label="Phạm vi kho" value={scope} onChange={(event) => setScope(event.target.value)}>
-                        <option value="">Tất cả kho</option>
-                        {warehouses.map((warehouse) => <option key={warehouse.warehouseId} value={warehouse.warehouseId}>{warehouse.warehouseName}</option>)}
-                    </select>
                     <select className="form-select w-auto" aria-label="Khoảng thời gian biểu đồ" value={days} onChange={(event) => setDays(Number(event.target.value))}>
                         <option value={7}>7 ngày</option>
                         <option value={30}>30 ngày</option>

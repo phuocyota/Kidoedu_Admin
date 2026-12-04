@@ -15,9 +15,24 @@ export default function ProductManagement() {
     const [products, setProducts] = useState([]);
     const [meta, setMeta] = useState(null);
 
-    const [searchParams] = useSearchParams();
+    const [searchParams, setSearchParams] = useSearchParams();
     const catFromUrl = searchParams.get("cat");
     const warehouseId = Number(searchParams.get("warehouseId")) || undefined;
+
+    const [warehouses, setWarehouses] = useState([]);
+    useEffect(() => {
+        const controller = new AbortController();
+        inventoryApi.getWarehouses(controller.signal)
+            .then(({ data }) => { if (!controller.signal.aborted) setWarehouses(Array.isArray(data) ? data : []); })
+            .catch(() => {});
+        return () => controller.abort();
+    }, []);
+    const changeWarehouse = (value) => {
+        const next = new URLSearchParams(searchParams);
+        if (value) next.set("warehouseId", value); else next.delete("warehouseId");
+        setSearchParams(next, { replace: true });
+    };
+    const warehouseName = (id) => warehouses.find((row) => Number(row.warehouseId) === Number(id))?.warehouseName ?? `#${id}`;
 
     const [q, setQ] = useState("");
     const debouncedQ = useDebounce(q, 500);
@@ -124,6 +139,11 @@ export default function ProductManagement() {
                 <Toolbar>
                     <SearchField label="Tìm sản phẩm trong kho" placeholder="Tìm sản phẩm…"
                         value={q} onChange={(event) => { setQ(event.target.value); setPage(1); }} />
+                    <select className="form-select" aria-label="Kho" value={warehouseId ?? ""}
+                        onChange={(event) => changeWarehouse(event.target.value)}>
+                        <option value="">Tất cả kho</option>
+                        {warehouses.map((warehouse) => <option key={warehouse.warehouseId} value={warehouse.warehouseId}>{warehouse.warehouseName}</option>)}
+                    </select>
                 </Toolbar>
 
                 <div className="card-body">
@@ -361,7 +381,7 @@ export default function ProductManagement() {
                                                 <tbody>{history.map((movement) => (
                                                     <tr key={movement.transactionId}>
                                                         <td className="text-nowrap">{formatDateTime(movement.createdAt)}</td>
-                                                        {!warehouseId && <td>#{movement.warehouseId}</td>}
+                                                        {!warehouseId && <td>{warehouseName(movement.warehouseId)}</td>}
                                                         <td>{movementLabels[movement.transactionType] || movement.transactionType}</td>
                                                         <td>{movement.batchNumber ?? "—"}</td>
                                                         <td>{movement.referenceNo ?? "—"}</td>
