@@ -177,12 +177,12 @@ function OptionEditor({ option, index, library, usedAttributeIds, onPatch, onRem
 }
 
 /* ============================ bảng option ============================ */
-function RowInputs({ name, row, onRow, disabled, extra }) {
+function RowInputs({ name, row, onRow, disabled, extra, promo }) {
     return (
         <tr className={row.removed ? "opacity-50" : undefined}>
             <td className="fw-semibold">
                 {name}
-                {row.promoEndAt && row.promoPrice !== "" && (
+                {promo && row.promoEndAt && row.promoPrice !== "" && (
                     <div className="small text-muted fw-normal">KM đến {shortDate(row.promoEndAt)}</div>
                 )}
             </td>
@@ -190,10 +190,12 @@ function RowInputs({ name, row, onRow, disabled, extra }) {
                 <input type="number" min={0} className="form-control form-control-sm" aria-label={`Giá bán ${name}`}
                     value={row.price} disabled={disabled || row.removed} onChange={(e) => onRow({ price: e.target.value })} />
             </td>
-            <td>
-                <input type="number" min={0} className="form-control form-control-sm" aria-label={`Giá khuyến mãi ${name}`}
-                    value={row.promoPrice} disabled={disabled || row.removed} onChange={(e) => onRow({ promoPrice: e.target.value })} />
-            </td>
+            {promo && (
+                <td>
+                    <input type="number" min={0} className="form-control form-control-sm" aria-label={`Giá khuyến mãi ${name}`}
+                        value={row.promoPrice} disabled={disabled || row.removed} onChange={(e) => onRow({ promoPrice: e.target.value })} />
+                </td>
+            )}
             <td>
                 <input className="form-control form-control-sm" aria-label={`Barcode ${name}`}
                     value={row.barcode} disabled={disabled || row.removed} onChange={(e) => onRow({ barcode: e.target.value })} />
@@ -210,8 +212,9 @@ function RowInputs({ name, row, onRow, disabled, extra }) {
 /* ============================ section ============================ */
 /**
  * value: state từ optionModel (emptyOptionsState / stateFromProduct); onChange: setState (nhận updater).
+ * promo: hiện giá khuyến mãi + thời gian KM (form tạo sản phẩm tắt).
  */
-export default function ProductOptionsSection({ value, onChange, disabled = false }) {
+export default function ProductOptionsSection({ value, onChange, disabled = false, promo = true }) {
     const id = useId();
     const library = useOptionLibrary();
     const [bulk, setBulk] = useState({ price: "", promoPrice: "" });
@@ -292,8 +295,10 @@ export default function ProductOptionsSection({ value, onChange, disabled = fals
                 <span className="fw-bold small me-auto">Danh sách option ({rowCount})</span>
                 <input type="number" min={0} className="form-control form-control-sm" style={{ width: 130 }} placeholder="Giá bán"
                     aria-label="Giá bán cho tất cả" value={bulk.price} disabled={disabled} onChange={(e) => setBulk((b) => ({ ...b, price: e.target.value }))} />
-                <input type="number" min={0} className="form-control form-control-sm" style={{ width: 130 }} placeholder="Giá KM"
-                    aria-label="Giá khuyến mãi cho tất cả" value={bulk.promoPrice} disabled={disabled} onChange={(e) => setBulk((b) => ({ ...b, promoPrice: e.target.value }))} />
+                {promo && (
+                    <input type="number" min={0} className="form-control form-control-sm" style={{ width: 130 }} placeholder="Giá KM"
+                        aria-label="Giá khuyến mãi cho tất cả" value={bulk.promoPrice} disabled={disabled} onChange={(e) => setBulk((b) => ({ ...b, promoPrice: e.target.value }))} />
+                )}
                 <button type="button" className="btn btn-sm btn-outline-primary" disabled={disabled || (bulk.price === "" && bulk.promoPrice === "")} onClick={applyBulk}>
                     Áp dụng cho tất cả
                 </button>
@@ -310,7 +315,7 @@ export default function ProductOptionsSection({ value, onChange, disabled = fals
                             <tr className="small">
                                 <th>Option</th>
                                 <th style={{ width: 130 }}>Giá bán</th>
-                                <th style={{ width: 130 }}>Giá KM</th>
+                                {promo && <th style={{ width: 130 }}>Giá KM</th>}
                                 <th style={{ width: 140 }}>Barcode</th>
                                 <th style={{ width: 70 }} className="text-center">Đang bán</th>
                                 {visibleLegacy.length > 0 && <th style={{ width: 70 }} />}
@@ -319,11 +324,11 @@ export default function ProductOptionsSection({ value, onChange, disabled = fals
                         <tbody>
                             {rows.map((r) => (
                                 <RowInputs key={r.sig || "default"} name={r.name} row={r.row} disabled={disabled}
-                                    onRow={(p) => setRow(r.sig, p)} extra={visibleLegacy.length > 0 ? <td /> : null} />
+                                    promo={promo} onRow={(p) => setRow(r.sig, p)} extra={visibleLegacy.length > 0 ? <td /> : null} />
                             ))}
                             {visibleLegacy.map((r) => (
                                 <RowInputs key={r.key} name={`${r.name} (option cũ)`} row={r} disabled={disabled}
-                                    onRow={(p) => setLegacy(r.key, p)}
+                                    promo={promo} onRow={(p) => setLegacy(r.key, p)}
                                     extra={
                                         <td>
                                             <button type="button" className={`btn btn-sm ${r.removed ? "btn-outline-secondary" : "btn-outline-danger"}`}
@@ -338,6 +343,7 @@ export default function ProductOptionsSection({ value, onChange, disabled = fals
                 </div>
             )}
 
+            {promo && (
             <div className="row g-2">
                 <div className="col-md-6">
                     <div className="input-group input-group-sm">
@@ -357,6 +363,7 @@ export default function ProductOptionsSection({ value, onChange, disabled = fals
                     Áp dụng cho các giá KM nhập/sửa lần này. Để trống: bắt đầu ngay, không hết hạn. Xoá giá KM để kết thúc khuyến mãi.
                 </div>
             </div>
+            )}
 
             {removed.length > 0 && (
                 <div className="alert alert-warning py-2 small mt-2 mb-0">

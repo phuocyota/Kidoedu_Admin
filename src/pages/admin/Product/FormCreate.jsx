@@ -254,7 +254,7 @@ export default function FormCreate({ onProductAdded }) {
                                 </Section>
 
                                 <Section step="2" title="Đơn vị tính, option & giá bán" hint="Thêm nhóm option (Màu, Size…) nếu sản phẩm bán theo nhiều loại.">
-                                    <ProductOptionsSection value={optionsState} onChange={setOptionsState} disabled={isSaving} />
+                                    <ProductOptionsSection value={optionsState} onChange={setOptionsState} disabled={isSaving} promo={false} />
                                 </Section>
 
                                 <Section step="3" title="Nội dung chi tiết" hint="Không bắt buộc">
