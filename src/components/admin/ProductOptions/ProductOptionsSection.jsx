@@ -15,7 +15,6 @@ const shortDate = (v) => (v ? new Date(v).toLocaleString("vi-VN", { dateStyle: "
 function OptionEditor({ option, index, library, usedAttributeIds, onPatch, onRemove, disabled }) {
     const id = useId();
     const [name, setName] = useState(option.name);
-    const [valueText, setValueText] = useState("");
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
 
@@ -57,7 +56,7 @@ function OptionEditor({ option, index, library, usedAttributeIds, onPatch, onRem
 
     const addValues = (text) => {
         const labels = String(text).split(",").map((s) => s.trim()).filter(Boolean);
-        if (!labels.length || !option.attributeId) return;
+        if (busy || !labels.length || !option.attributeId) return;
         run(async () => {
             const added = [];
             for (const label of labels) {
@@ -65,8 +64,10 @@ function OptionEditor({ option, index, library, usedAttributeIds, onPatch, onRem
                 if (!chosen.has(o.optionId) && !added.some((x) => x.optionId === o.optionId))
                     added.push({ optionId: o.optionId, label: o.label });
             }
-            if (added.length) onPatch((cur) => ({ values: [...cur.values, ...added] }));
-            setValueText("");
+            onPatch((cur) => {
+                const have = new Set(cur.values.map((v) => v.optionId));
+                return { values: [...cur.values, ...added.filter((v) => !have.has(v.optionId))], draft: "" };
+            });
         });
     };
 
@@ -128,13 +129,21 @@ function OptionEditor({ option, index, library, usedAttributeIds, onPatch, onRem
                         list={`${id}-values`}
                         aria-label={`Thêm giá trị cho ${option.name}`}
                         placeholder="Nhập giá trị rồi Enter (nhiều giá trị cách nhau bằng dấu phẩy)"
-                        value={valueText}
+                        value={option.draft ?? ""}
                         disabled={disabled || busy}
-                        onChange={(e) => setValueText(e.target.value)}
+                        onChange={(e) => {
+                            const text = e.target.value;
+                            // Chọn từ datalist không bắn Enter → thêm luôn khi khớp đúng một gợi ý.
+                            const t = e.nativeEvent?.inputType;
+                            const picked = (!t || t === "insertReplacementText") && suggestions.some((o) => o.label === text);
+                            onPatch({ draft: text });
+                            if (picked) addValues(text);
+                        }}
+                        onBlur={() => addValues(option.draft ?? "")}
                         onKeyDown={(e) => {
                             if (e.key === "Enter") {
                                 e.preventDefault();
-                                addValues(valueText);
+                                addValues(option.draft ?? "");
                             }
                         }}
                     />

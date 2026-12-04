@@ -9,7 +9,8 @@ export const DEFAULT_ROW_NAME = "Mặc định";
 let seq = 0;
 export const newKey = () => `k${Date.now().toString(36)}${(++seq).toString(36)}`;
 
-export const newOption = () => ({ key: newKey(), attributeId: null, name: "", values: [] });
+// draft: chữ đang gõ trong ô giá trị nhưng chưa thêm (để validate không báo sai "chưa có giá trị").
+export const newOption = () => ({ key: newKey(), attributeId: null, name: "", values: [], draft: "" });
 
 const emptyRow = () => ({ price: "", promoPrice: "", barcode: "", active: true });
 
@@ -152,7 +153,10 @@ export function validateOptionsState(state) {
     if (!state.unitId) return "Chọn đơn vị tính";
     for (const o of state.options) {
         if (!o.attributeId) return "Có nhóm option chưa đặt tên — đặt tên hoặc xoá nhóm đó";
-        if (!o.values.length) return `Nhóm option "${o.name}" chưa có giá trị nào`;
+        const draft = String(o.draft ?? "").trim();
+        if (draft) return `Nhóm option "${o.name}": giá trị "${draft}" chưa được thêm — bấm Enter để thêm hoặc xoá chữ đó`;
+        if (!o.values.length)
+            return `Nhóm option "${o.name}" chưa có giá trị nào — nhập giá trị rồi bấm Enter (hoặc chọn gợi ý), hoặc xoá nhóm`;
     }
     if (comboCount(state.options) > MAX_COMBOS) return `Tối đa ${MAX_COMBOS} option — bớt giá trị trong các nhóm`;
     const rows = [
