@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import { DataTable, FormField, RequestState, StatusBadge } from '../../../components/admin/AdminUI';
 import { errorMessage, isConflict, tagApi } from './attributeApi';
 import { ActionDialog, ItemStatus, ListFilters, useRequest } from './AttributeUI';
@@ -11,6 +11,45 @@ const splitNames = (raw) => {
     return names.filter((name, index) => names.findIndex((item) => nameKey(item) === nameKey(name)) === index);
 };
 const productNumber = (count) => Number(count ?? 0).toLocaleString('vi-VN');
+
+function CreateTagDialog({ onClose, onSaved }) {
+    const hintId = useId();
+    const [name, setName] = useState('');
+    const [pending, setPending] = useState(false);
+    const [error, setError] = useState('');
+    const preview = splitNames(name);
+
+    async function submit() {
+        setPending(true);
+        setError('');
+        try {
+            const created = await tagApi.create(name);
+            onSaved(`Đã thêm ${created.length} Tag.`);
+        } catch (err) {
+            setError(errorMessage(err, 'Không thêm được Tag.'));
+        } finally {
+            setPending(false);
+        }
+    }
+
+    return <ActionDialog title="Thêm Tag" onClose={onClose} onSubmit={submit} submitLabel="Thêm Tag"
+        pending={pending} error={error} submitDisabled={!preview.length}>
+        <FormField label="Tên Tag">
+            <textarea className="form-control" rows={2} maxLength={1000} autoFocus value={name}
+                aria-describedby={hintId} onChange={(event) => {
+                    setName(event.target.value);
+                    setError('');
+                }} />
+        </FormField>
+        <p className="form-text mb-0" id={hintId}>Có thể nhập nhiều tag, cách nhau bằng dấu phẩy</p>
+        <div className="bg-light rounded p-3 mt-3">
+            <h3 className="h6">Xem trước</h3>
+            <div className="d-flex flex-wrap gap-2" aria-live="polite">
+                {preview.map((part) => <span className="badge text-bg-secondary text-wrap" key={part}>{part}</span>)}
+            </div>
+        </div>
+    </ActionDialog>;
+}
 
 function MergeTarget({ source, target, setTarget }) {
     const [search, setSearch] = useState('');
@@ -218,11 +257,16 @@ export default function TagTab({ canManage }) {
         {error && <div className="alert alert-danger" role="alert">{error}</div>}
         <div className="card">
             <ListFilters label="Tìm Tag" placeholder="Tìm theo tên Tag" inactiveLabel="Đã ẩn"
-                status={status} setStatus={setStatus} setQuery={setQuery} />
+                status={status} setStatus={setStatus} setQuery={setQuery}>
+                {canManage && <button type="button" className="btn btn-primary" disabled={pending}
+                    onClick={() => open('create')}>Thêm Tag</button>}
+            </ListFilters>
             <RequestState {...request} />
             {request.data && <DataTable columns={columns} rows={rows} rowKey={(row) => row.id} empty="Không tìm thấy Tag." />}
         </div>
-        {canManage && action && <TagAction key={action.type} action={action} allTags={request.data ?? []} canManage={canManage}
-            onClose={() => setAction(null)} onSaved={saved} onMerge={(target) => setAction({ ...action, type: 'merge', target })} />}
+        {canManage && action && (action.type === 'create'
+            ? <CreateTagDialog onClose={() => setAction(null)} onSaved={saved} />
+            : <TagAction key={action.type} action={action} allTags={request.data ?? []} canManage={canManage}
+                onClose={() => setAction(null)} onSaved={saved} onMerge={(target) => setAction({ ...action, type: 'merge', target })} />)}
     </>;
 }

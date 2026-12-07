@@ -23,6 +23,7 @@ export const attributeApi = {
 
 export const tagApi = {
     list: (q, signal) => list(tags, { q: q || undefined, status: 'all' }, signal),
+    create: (name) => api.post(tags, { name }).then(unwrap),
     update: (id, data) => api.patch(`${tags}/${id}`, data).then(unwrap),
     remove: (id) => api.delete(`${tags}/${id}`).then(unwrap),
     merge: (id, targetId) => api.post(`${tags}/${id}/merge`, { targetId }).then(unwrap),
