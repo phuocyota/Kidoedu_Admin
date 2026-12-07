@@ -6,6 +6,7 @@ import { Navigate, Routes, Route } from "react-router-dom";
 import Dashboard from "../pages/admin/Dashboard/Dashboard";
 import AdminLayout from "../layouts/admin/Layout";
 import ProductManagement from "../pages/admin/Product/ProductManagement";
+import AttributesPage from "../pages/admin/Attributes/AttributesPage";
 import OrderManagement from "../pages/admin/Order/OrderManagement";
 import CustomerList from "../pages/admin/Customer/CustomerList";
 import CustomerDetail from "../pages/admin/Customer/CustomerDetail";
@@ -52,6 +53,13 @@ export default function AppRoutes() {
             </Route>
             <Route path="/products" element={<AdminLayout title="Sản phẩm" />}>
                 <Route index element={<ProductManagement />} />
+            </Route>
+            <Route path="/attributes" element={
+                <PrivateRoute allowedRoles={['ADMIN', 'STAFF']}>
+                    <AdminLayout title="Thuộc tính & Tag" />
+                </PrivateRoute>
+            }>
+                <Route index element={<AttributesPage />} />
             </Route>
             <Route path="/orders" element={
                 <PrivateRoute

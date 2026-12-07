@@ -23,15 +23,18 @@ export default function HighlightTagsInput({ value = [], onChange, disabled = fa
         };
     }, []);
 
-    const add = (raw) => {
-        const name = norm(raw);
-        if (!name) return;
-        if (!value.some((t) => same(t, name))) {
+    const addNames = (parts) => {
+        const next = [...value];
+        for (const part of parts) {
+            const name = norm(part);
+            if (!name || next.some((t) => same(t, name))) continue;
             const known = library.find((t) => same(t.name, name));
-            onChange([...value, known ? known.name : name]);
+            next.push(known ? known.name : name);
         }
+        if (next.length > value.length) onChange(next);
         setText("");
     };
+    const add = (raw) => addNames(String(raw ?? "").split(/[,;\n]/));
     const remove = (name) => onChange(value.filter((t) => t !== name));
 
     const keyword = norm(text).toLocaleLowerCase("vi");
@@ -57,14 +60,14 @@ export default function HighlightTagsInput({ value = [], onChange, disabled = fa
             <input
                 id={`${id}-input`}
                 className="form-control"
-                placeholder="Gõ tag rồi Enter, VD: Bán chạy"
+                placeholder="Gõ tag rồi Enter hoặc dấu phẩy, VD: Hàng chính hãng, 12 tháng"
                 value={text}
                 disabled={disabled}
                 maxLength={100}
                 onChange={(e) => setText(e.target.value)}
                 onBlur={() => add(text)}
                 onKeyDown={(e) => {
-                    if (e.key === "Enter") {
+                    if (e.key === "Enter" || e.key === "," || e.key === ";") {
                         e.preventDefault();
                         add(text);
                     }
@@ -75,7 +78,7 @@ export default function HighlightTagsInput({ value = [], onChange, disabled = fa
                     <span className="small text-muted">Tag có sẵn:</span>
                     {suggestions.map((t) => (
                         <button key={t.id} type="button" className="btn btn-sm btn-outline-secondary py-0"
-                            disabled={disabled} onMouseDown={(e) => e.preventDefault()} onClick={() => add(t.name)}>
+                            disabled={disabled} onMouseDown={(e) => e.preventDefault()} onClick={() => addNames([t.name])}>
                             + {t.name}
                         </button>
                     ))}

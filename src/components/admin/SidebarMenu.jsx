@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
     BarChart3, BookOpen, ChevronDown, CreditCard, Images, LayoutDashboard, MessageSquare,
-    Package, Settings, ShoppingBag, TicketPercent, Truck, UserRound, Users, Warehouse,
+    Package, Settings, ShoppingBag, Tags, TicketPercent, Truck, UserRound, Users, Warehouse,
 } from 'lucide-react';
 import { hasPermission } from '../../utils/permission';
 import { isInventoryPath } from '../../constants/inventoryNavigation';
@@ -17,6 +17,7 @@ const sections = [
         { path: '/orders', icon: ShoppingBag, label: 'Đơn hàng', permission: 'order.read' },
         { path: '/customers', icon: UserRound, label: 'Khách hàng', permission: 'user.read', matchNested: true },
         { path: '/products', icon: Package, label: 'Sản phẩm', permission: 'product.read' },
+        { path: '/attributes', icon: Tags, label: 'Thuộc tính & Tag' },
         { path: '/inventory', label: 'Kho', permission: 'inventory.read', group: true },
         { path: '/inventory/suppliers', icon: Truck, label: 'Nhà cung cấp', permission: 'inventory.read', matchNested: true },
         { path: '/payments', icon: CreditCard, label: 'Thanh toán', permission: 'shipping.payment.read' },
