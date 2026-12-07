@@ -11,7 +11,7 @@ const errorText = (err, fallback) => {
     return Array.isArray(message) ? message.join('. ') : message || fallback;
 };
 
-/** Nhà cung cấp của Kidoedu và của từng cửa hàng (BE trả ownerName; created_by NULL = Kidoedu). */
+/** Nhà cung cấp của Kidoedu và của từng cửa hàng (storeId null = Kidoedu). */
 export default function SupplierManagement() {
     const [rows, setRows] = useState([]);
     const [total, setTotal] = useState(0);
@@ -55,7 +55,7 @@ export default function SupplierManagement() {
         const controller = new AbortController();
         inventoryApi.listSuppliers({ limit: 200 }, controller.signal).then(({ data }) => {
             const map = new Map();
-            for (const s of data.data ?? []) if (s.createdBy != null) map.set(s.createdBy, s.ownerName || `#${s.createdBy}`);
+            for (const s of data.data ?? []) if (s.storeId != null) map.set(s.storeId, s.ownerName || `#${s.storeId}`);
             setOwners([...map.entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1]))));
         }).catch(() => {});
         return () => controller.abort();
@@ -71,9 +71,9 @@ export default function SupplierManagement() {
             {s.email && <div className="small text-muted">{s.email}</div>}
         </> : '—' },
         { key: 'address', label: 'Địa chỉ', render: (s) => s.address || '—' },
-        { key: 'owner', label: 'Thuộc', render: (s) => s.createdBy == null
+        { key: 'owner', label: 'Thuộc', render: (s) => s.storeId == null
             ? <StatusBadge tone="info">Kidoedu</StatusBadge>
-            : <StatusBadge>{s.ownerName || `Cửa hàng #${s.createdBy}`}</StatusBadge> },
+            : <StatusBadge>{s.ownerName || `Cửa hàng #${s.storeId}`}</StatusBadge> },
         { key: 'createdAt', label: 'Ngày tạo', render: (s) => s.createdAt ? new Date(s.createdAt).toLocaleDateString('vi-VN') : '—' },
         { key: 'actions', label: '', render: (s) => <div className="d-flex gap-2 justify-content-end">
             {canWrite && <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => setEditing(s)}>Sửa</button>}
@@ -143,7 +143,7 @@ export default function SupplierManagement() {
         {deleting && <ConfirmDialog title="Xoá nhà cung cấp" confirmLabel="Xoá" pending={deleteState.pending}
             error={deleteState.error} onClose={() => setDeleting(null)} onConfirm={confirmDelete}>
             Xoá <strong>{deleting.supplierName}</strong>
-            {deleting.createdBy != null && <> (của cửa hàng {deleting.ownerName || `#${deleting.createdBy}`})</>}?
+            {deleting.storeId != null && <> (của cửa hàng {deleting.ownerName || `#${deleting.storeId}`})</>}?
             Nhà cung cấp đã có phiếu nhập sẽ không xoá được.
         </ConfirmDialog>}
     </section>;

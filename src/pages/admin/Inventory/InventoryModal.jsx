@@ -16,8 +16,8 @@ const newRow = (id) => ({
 
 // Mỗi dòng lưu thẳng SKU (product_detail_id) chọn từ ô tìm kiếm.
 const getVariant = (line) => line.sku;
-const selectedSupplier = (suppliers, supplier) => suppliers.some((item) => Number(item.supplierId) === Number(supplier?.supplierId))
-    ? suppliers : supplier ? [...suppliers, supplier] : suppliers;
+const selectedSupplier = (suppliers, supplier) => supplier?.supplierId && !suppliers.some((item) => item.supplierId === supplier.supplierId)
+    ? [...suppliers, supplier] : suppliers;
 
 export default function InventoryModal({ warehouseId: initialWarehouse, kind, warehouses, onClose, onSaved, inline = false }) {
     const legacy = useLegacyInventory();
@@ -45,7 +45,7 @@ export default function InventoryModal({ warehouseId: initialWarehouse, kind, wa
     const numbered = receipt || issue || transfer;
     const loadNumber = useCallback((signal) => inventoryApi.nextNumber(kind, signal), [kind]);
     const nextNumber = useInventoryQuery(loadNumber, numbered && !legacy ? `next-${kind}` : null);
-    const supplierName = supplierList.find((item) => Number(item.supplierId) === Number(supplierId))?.supplierName;
+    const supplierName = supplierId ? supplierList.find((item) => item.supplierId === supplierId)?.supplierName : undefined;
     const warehouseName = (id) => warehouses.find((row) => Number(row.warehouseId) === Number(id))?.warehouseName;
     const autoNote = numbered ? describeDocument(kind, {
         reasonCode: receipt ? reasonCode : issueType, supplierName, referenceType, referenceNo,
@@ -83,7 +83,7 @@ export default function InventoryModal({ warehouseId: initialWarehouse, kind, wa
 
         const payload = {
             ...(transfer ? { fromWarehouse: Number(warehouseId), toWarehouse: Number(target) } : { warehouseId: Number(warehouseId) }),
-            ...(receipt && supplierId ? { supplierId: Number(supplierId) } : {}),
+            ...(receipt && supplierId ? { supplierId } : {}),
             ...(issue && !legacy ? { issueType } : {}),
             ...((adjustment || receipt) ? { reasonCode } : {}),
             ...(numbered && referenceNo.trim() ? { referenceType, referenceNo: referenceNo.trim() } : {}),
