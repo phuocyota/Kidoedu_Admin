@@ -6,7 +6,7 @@ const idOf = (c) => c.category_id ?? c.categoryId ?? c.id;
 const nameOf = (c) => c.categoryName ?? c.name;
 
 /** Chọn danh mục bằng 1 ô select (nhóm theo danh mục cha); thêm/sửa/xoá danh mục nằm sau nút "Quản lý". */
-export default function CategorySelect({ value, onChange, disabled = false }) {
+export default function CategorySelect({ value, onChange, disabled = false, required = false, error }) {
     const id = useId();
     const [roots, setRoots] = useState([]);
     const [status, setStatus] = useState("loading");
@@ -39,11 +39,16 @@ export default function CategorySelect({ value, onChange, disabled = false }) {
 
     return (
         <div>
-            <label className="form-label" htmlFor={`${id}-cat`}>Danh mục</label>
+            <label className="form-label" htmlFor={`${id}-cat`}>
+                Danh mục{required && <> <span className="text-danger">*</span></>}
+            </label>
             <div className="d-flex gap-2">
                 <select
                     id={`${id}-cat`}
-                    className="form-select"
+                    className={`form-select${error ? " is-invalid" : ""}`}
+                    aria-required={required || undefined}
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={error ? `${id}-cat-error` : undefined}
                     value={value ?? ""}
                     disabled={disabled || status === "loading"}
                     onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}
@@ -67,6 +72,7 @@ export default function CategorySelect({ value, onChange, disabled = false }) {
                     {manage ? "Đóng" : "Quản lý"}
                 </button>
             </div>
+            {error && <div id={`${id}-cat-error`} className="small text-danger mt-1">{error}</div>}
             {status === "error" && (
                 <div className="small text-danger mt-1" role="alert">
                     Không tải được danh mục.{" "}

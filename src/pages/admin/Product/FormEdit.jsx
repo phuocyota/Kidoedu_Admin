@@ -61,6 +61,7 @@ export default function ModalEditProduct({
     const [tags, setTags] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState("");
+    const [touched, setTouched] = useState(false);
     // ================= SYNC PRODUCT -> FORM =================
     const resetForm = () => {
         setForm({
@@ -135,7 +136,9 @@ export default function ModalEditProduct({
     const handleSubmit = async () => {
         if (!product?.productId || isLoading) return;
         setError("");
+        setTouched(true);
         if (!form.productName.trim()) return setError("Hãy nhập tên sản phẩm.");
+        if (!categoryId) return;
         if (optionsStatus !== "ready") return setError("Chưa tải xong option của sản phẩm.");
         const optionsError = validateOptionsState(optionsState);
         if (optionsError) return setError(optionsError);
@@ -146,7 +149,7 @@ export default function ModalEditProduct({
         const formData = new FormData();
         // === 1. Thông tin cơ bản ===
         formData.append("productName", (form.productName || "").trim());
-        if (categoryId) formData.append("category_id", String(categoryId));
+        formData.append("categoryId", String(categoryId));
         formData.append("price", String(Number(price) || 0));
         formData.append("tags", JSON.stringify(tags));
         formData.append("status", String(statusEdu));
@@ -246,6 +249,7 @@ export default function ModalEditProduct({
 
         const handleHidden = () => {
             setError("");
+            setTouched(false);
             resetForm();
             onClosed?.(); // 🔥 callback báo modal cha
         };
@@ -370,6 +374,8 @@ export default function ModalEditProduct({
                                         value={categoryId}
                                         onChange={setCategoryId}
                                         disabled={isLoading}
+                                        required
+                                        error={touched && !categoryId ? "Hãy chọn danh mục" : undefined}
                                     />
                                 </div>
                                 {hasPermission(["product.status"]) && (

@@ -115,6 +115,7 @@ export default function FormCreate({ onProductAdded }) {
     const validateForm = () => {
         if (!nameOk) return "Tên sản phẩm không được để trống";
         if (!shortOk) return "Mô tả ngắn không được để trống";
+        if (!categoryId) return "Hãy chọn danh mục";
         return validateOptionsState(optionsState);
     };
 
@@ -321,7 +322,13 @@ export default function FormCreate({ onProductAdded }) {
 
                                     <Section title="Phân loại & hiển thị">
                                         <div className="mb-3">
-                                            <CategorySelect value={categoryId} onChange={setCategoryId} disabled={isSaving} />
+                                            <CategorySelect
+                                                value={categoryId}
+                                                onChange={setCategoryId}
+                                                disabled={isSaving}
+                                                required
+                                                error={touched && !categoryId ? "Hãy chọn danh mục." : undefined}
+                                            />
                                         </div>
 
                                         <div className={canEditStatus ? "mb-3" : ""}>
@@ -364,6 +371,7 @@ export default function FormCreate({ onProductAdded }) {
                             items={[
                                 { label: "Tên sản phẩm", done: nameOk },
                                 { label: "Mô tả ngắn", done: shortOk },
+                                { label: "Danh mục", done: !!categoryId },
                                 { label: "Đơn vị tính", done: unitOk },
                             ]}
                         />
