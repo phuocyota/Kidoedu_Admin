@@ -1,6 +1,7 @@
 import axios from "axios";
 import React, { useEffect, useState } from "react";
 import Cookies from "js-cookie";
+import api from "../../../utils/axiosClient";
 import ProductDropdown from "./ProductDropdown";
 
 const API_BASE = process.env.REACT_APP_API_URL;
@@ -223,7 +224,7 @@ export default function CreateOrderModal({ show, onClose, onCreated }) {
 
             const url = getRegisterApi();
 
-            await axios.post(url, payload);
+            await api.post(url, payload);
             onCreated?.();
             onClose();
         } catch (err) {
