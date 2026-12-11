@@ -5,6 +5,7 @@ import { EmptyState, PageHeader, Pagination, RequestState, SearchField, StatusBa
 import OrderDetailModal from './Order/OrderDetailModal';
 import api from '../../utils/axiosClient';
 import { buildOrderCode, parseOrderCode } from '../../utils/orderCode';
+import { getOrderShipping } from '../../utils/orderShipping';
 import { getAuthInfo } from '../../utils/getAuthInfo';
 import { hasPermission } from '../../utils/permission';
 
@@ -20,7 +21,6 @@ const PAYMENT_STATUS = {
 
 const formatCurrency = (v) => `${new Intl.NumberFormat('vi-VN').format(Number(v) || 0)} đ`;
 const formatDate = (v) => (v ? new Date(v).toLocaleString('vi-VN') : '—');
-const fullAddress = (a) => [a?.street, a?.ward, a?.district, a?.city].filter(Boolean).join(', ') || '—';
 const itemCount = (o) => (o.items || []).reduce((sum, i) => sum + (Number(i.quantity) || 0), 0);
 
 export default function Shipping() {
@@ -113,6 +113,7 @@ export default function Shipping() {
                                     <tr><td colSpan={canUpdate ? 8 : 7}><EmptyState>Không có đơn nào đang giao.</EmptyState></td></tr>
                                 )}
                                 {orders.map((o) => {
+                                    const shipping = getOrderShipping(o);
                                     const pay = PAYMENT_STATUS[o.paymentStatus];
                                     const isCod = o.paymentMethod === 'cod';
                                     const paid = o.paymentStatus === 'Paid' || o.paymentStatus === 'PAID';
@@ -124,12 +125,12 @@ export default function Shipping() {
                                                 </button>
                                             </td>
                                             <td>
-                                                <div className="fw-semibold">{o.shippingAddress?.fullName || o.user?.username || 'Khách lẻ'}</div>
-                                                {o.shippingAddress?.phoneNumber && (
-                                                    <a className="small text-decoration-none" href={`tel:${o.shippingAddress.phoneNumber}`}>{o.shippingAddress.phoneNumber}</a>
+                                                <div className="fw-semibold">{shipping.name || o.user?.username || 'Khách lẻ'}</div>
+                                                {shipping.phone && (
+                                                    <a className="small text-decoration-none" href={`tel:${shipping.phone}`}>{shipping.phone}</a>
                                                 )}
                                             </td>
-                                            <td style={{ maxWidth: 320 }}>{fullAddress(o.shippingAddress)}</td>
+                                            <td style={{ maxWidth: 320 }}>{shipping.address || '—'}</td>
                                             <td className="text-center">{itemCount(o)}</td>
                                             <td>
                                                 <div>{PAYMENT_METHOD_LABELS[o.paymentMethod] || o.paymentMethod || '—'}</div>

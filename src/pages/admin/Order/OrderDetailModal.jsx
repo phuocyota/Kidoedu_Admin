@@ -1,7 +1,69 @@
+import { useState } from "react";
 import { buildOrderCode } from "../../../utils/orderCode";
+import { getOrderShipping } from "../../../utils/orderShipping";
+
+const BUYER_TYPE_LABELS = { company: "Công ty", individual: "Cá nhân" };
+
+function InvoiceDetails({ order }) {
+    const [copyStatus, setCopyStatus] = useState("");
+    const invoice = order.invoice;
+    const name = order.invoiceName ?? invoice?.name;
+    const taxCode = order.invoiceTaxCode ?? invoice?.taxCode;
+    const fields = [
+        ["Loại", BUYER_TYPE_LABELS[order.invoiceBuyerType ?? invoice?.buyerType]],
+        ["Tên", name],
+        ["MST", taxCode],
+        ["Địa chỉ", order.invoiceAddress ?? invoice?.address],
+        ["Email nhận hoá đơn", order.invoiceEmail ?? invoice?.email],
+        ["Người mua hàng", order.invoiceBuyerName ?? invoice?.buyerName],
+    ];
+
+    async function copyText(text, successMessage) {
+        try {
+            await navigator.clipboard.writeText(text);
+            setCopyStatus(successMessage);
+        } catch {
+            setCopyStatus("Không thể sao chép. Hãy kiểm tra quyền clipboard của trình duyệt.");
+        }
+    }
+
+    function copyInvoice() {
+        const text = fields.filter(([, value]) => value)
+            .map(([label, value]) => `${label}: ${value}`)
+            .join("\n");
+        copyText(text, "Đã sao chép thông tin hoá đơn.");
+    }
+
+    return (
+        <section className="border-top pt-3 mt-3">
+            <h6 className="fw-bold mb-2">Xuất hoá đơn VAT</h6>
+            {name ? (
+                <>
+                    {fields.map(([label, value]) => (
+                        <p className="mb-1" key={label}>
+                            <strong>{label}:</strong> {value || "—"}
+                            {label === "MST" && taxCode && (
+                                <button type="button" className="btn btn-sm btn-outline-secondary ms-2"
+                                    onClick={() => copyText(taxCode, "Đã sao chép MST.")}>
+                                    Sao chép MST
+                                </button>
+                            )}
+                        </p>
+                    ))}
+                    <button type="button" className="btn btn-sm btn-outline-secondary mt-2" onClick={copyInvoice}>
+                        Sao chép thông tin hoá đơn
+                    </button>
+                    <div role="status" className={copyStatus ? "small mt-2" : "visually-hidden"}>{copyStatus}</div>
+                </>
+            ) : <p className="mb-0 text-muted">Khách không lấy hoá đơn</p>}
+        </section>
+    );
+}
+
 export default function OrderDetailModal({ show, onClose, order }) {
     if (!show || !order) return null;
     const business = order.user?.business;
+    const shipping = getOrderShipping(order);
 
     return (
         <div className="modal fade show d-block bg-dark bg-opacity-50" role="dialog" aria-modal="true" aria-labelledby="order-detail-title" tabIndex="-1">
@@ -17,14 +79,21 @@ export default function OrderDetailModal({ show, onClose, order }) {
 
                     <div className="modal-body">
 
-                        {/* Thông tin khách */}
-                        <h6 className="fw-bold mb-2">Thông tin khách hàng</h6>
-                        <p className="mb-1"><strong>Họ tên:</strong> {order.shippingAddress?.fullName || order.user?.username || "Khách lẻ"}</p>
-                        <p className="mb-3"><strong>SĐT:</strong> {order.shippingAddress?.phoneNumber}</p>
-                        <p className="mb-3"><strong>Địa chỉ:</strong> {order.shippingAddress?.street} {order.shippingAddress?.ward} {order.shippingAddress?.district} {order.shippingAddress?.city}</p>
-                        <p className="mb-3">{order?.companyName}</p>
-                        {business?.businessEmail ? (<p className="mb-3"><strong>Email công ty:</strong> {business.businessEmail}</p>) : (<p className="mb-3"><strong>Email:</strong> {order.user?.email || "—"}</p>)}
-                        {business?.taxId && <p className="mb-3"><strong>MST:</strong> {business.taxId}</p>}
+                        <section>
+                            <h6 className="fw-bold mb-2">Giao hàng</h6>
+                            <p className="mb-1"><strong>Người nhận:</strong> {shipping.name || order.user?.username || "Khách lẻ"}</p>
+                            <p className="mb-1"><strong>SĐT:</strong> {shipping.phone || "—"}</p>
+                            <p className="mb-0"><strong>Địa chỉ:</strong> {shipping.address || "—"}</p>
+                        </section>
+
+                        <InvoiceDetails key={order.orderId} order={order} />
+
+                        <section className="border-top pt-3 mt-3">
+                            <h6 className="fw-bold mb-2">Thông tin khách hàng</h6>
+                            {order.companyName && <p className="mb-1">{order.companyName}</p>}
+                            {business?.businessEmail ? (<p className="mb-1"><strong>Email công ty:</strong> {business.businessEmail}</p>) : (<p className="mb-1"><strong>Email:</strong> {order.user?.email || "—"}</p>)}
+                            {business?.taxId && <p className="mb-0"><strong>MST:</strong> {business.taxId}</p>}
+                        </section>
                         {/* Sản phẩm */}
                         <h6 className="fw-bold mt-3">Danh sách sản phẩm</h6>
                         <div className="table-responsive"><table className="table">

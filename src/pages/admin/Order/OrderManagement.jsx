@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
-import { EmptyState, PageHeader, Pagination, RequestState, SearchField, Toolbar } from "../../../components/admin/AdminUI";
+import { EmptyState, PageHeader, Pagination, RequestState, SearchField, StatusBadge, Toolbar } from "../../../components/admin/AdminUI";
 import api from "../../../utils/axiosClient";
 import { buildOrderCode } from "../../../utils/orderCode";
+import { getOrderShipping } from "../../../utils/orderShipping";
 import { parseInventoryError } from "../../../utils/inventoryHelpers";
 import OrderDetailModal from "./OrderDetailModal";
 import ExportSlipModal from "./ExportSlipModal";
@@ -414,7 +415,7 @@ export default function OrderManager() {
                         <thead className="table-light">
                             <tr>
                                 <th>Mã đơn</th>
-                                <th>Khách hàng</th>
+                                <th>Người nhận</th>
                                     <th>Ngày đặt</th>
                                 <th>Trạng thái</th>
                                 <th>Phương thức</th>
@@ -427,7 +428,9 @@ export default function OrderManager() {
 
                         <tbody>
                             {orders.length === 0 && <tr><td colSpan={9}><EmptyState>Không có đơn hàng nào.</EmptyState></td></tr>}
-                            {orders.map((o) => (
+                            {orders.map((o) => {
+                                const shipping = getOrderShipping(o);
+                                return (
                                     <tr
                                         key={o.orderId}
                                         className={ROW_STATUS_CLASS[o.status] || ""}
@@ -441,15 +444,17 @@ export default function OrderManager() {
                                                 >
                                                     {buildOrderCode(o.orderId)}
                                                 </button>
+                                                {(o.invoice || o.invoiceName) && (
+                                                    <div className="mt-1"><StatusBadge tone="info">Hoá đơn VAT</StatusBadge></div>
+                                                )}
                                         </td>
 
 
-                                        <td>{getCustomerName(o)}</td>
-
-                                        {/* 
-                                        <td>{o.user?.email || ""}</td>
-                                        <td>{o.shippingAddress?.phone_number || ""}</td>
-                                        */}
+                                        <td>
+                                            <div>{shipping.name || getCustomerName(o)}</div>
+                                            {shipping.phone && <div className="small text-muted">{shipping.phone}</div>}
+                                            {shipping.address && <div className="small text-muted">{shipping.address}</div>}
+                                        </td>
 
                                         <td>{formatDate(o.orderDate)}</td>
 
@@ -523,7 +528,8 @@ export default function OrderManager() {
                                             )}
                                         </td>
                                     </tr>
-                                ))}
+                                );
+                            })}
                         </tbody>
                     </table>
                 </div>}

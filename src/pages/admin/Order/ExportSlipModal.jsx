@@ -1,5 +1,8 @@
+import { getOrderShipping } from "../../../utils/orderShipping";
+
 export default function ExportSlipModal({ show, onClose, order }) {
     if (!show || !order) return null;
+    const shipping = getOrderShipping(order);
 
     const handlePrint = () => {
         window.print();
@@ -37,9 +40,9 @@ export default function ExportSlipModal({ show, onClose, order }) {
                         </div>
 
                         <div className="modal-body">
-                            <p><strong>Khách hàng:</strong> {order.shippingAddress?.full_name}</p>
-                            <p><strong>SĐT:</strong>{order.shippingAddress?.phone_number}</p>
-                            <p><strong>Địa chỉ:</strong>{order.shippingAddress?.street} {order.shippingAddress?.ward} {order.shippingAddress?.district} {order.shippingAddress?.city}</p>
+                            <p><strong>Người nhận:</strong> {shipping.name || "—"}</p>
+                            <p><strong>SĐT:</strong> {shipping.phone || "—"}</p>
+                            <p><strong>Địa chỉ:</strong> {shipping.address || "—"}</p>
 
                             <hr />
 
