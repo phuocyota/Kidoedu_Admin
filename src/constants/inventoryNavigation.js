@@ -1,6 +1,6 @@
 import {
     ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, Boxes, ClipboardCheck,
-    History, LayoutDashboard, SlidersHorizontal,
+    History, LayoutDashboard, SlidersHorizontal, Warehouse,
 } from 'lucide-react';
 
 export const inventoryPermissions = {
@@ -18,6 +18,7 @@ export const inventoryEntries = [
 
 export const inventoryNavigation = [
     { path: '/ware-house', label: 'Tổng quan kho', exact: true, icon: LayoutDashboard },
+    { path: '/inventory/warehouses', label: 'Danh sách kho', icon: Warehouse },
     { path: '/inventory', label: 'Tồn kho', exact: true, icon: Boxes },
     // Nhập kho / Xuất kho mở màn danh sách (quyền xem); tạo phiếu ở <path>/new (quyền tạo).
     ...inventoryEntries.map((entry) => ({ ...entry, permissions: entry.list ? inventoryPermissions.read : inventoryPermissions.create })),

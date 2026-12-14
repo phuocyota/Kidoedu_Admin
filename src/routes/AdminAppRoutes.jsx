@@ -20,6 +20,7 @@ import CouponManagement from "../pages/admin/Coupon/CouponManagement";
 import PrivateRoute from "./PrivateRoute";
 import InventoryManager from "../pages/admin/Inventory/InventoryManager";
 import WareHouse from "../pages/admin/Inventory/WareHouse";
+import WarehouseList from "../pages/admin/Inventory/WarehouseList";
 import BannerManagement from "../pages/admin/Banner/BannerManagement";
 import ChatbotScriptManager from "../pages/admin/Chatbot";
 import InventoryReceipts from "../pages/admin/Inventory/InventoryReceipts";
@@ -112,6 +113,13 @@ export default function AppRoutes() {
                 </PrivateRoute>
             }>
                 <Route index element={<WareHouse />} />
+            </Route>
+            <Route path="/inventory/warehouses" element={
+                <PrivateRoute allowedRoles={['ADMIN', 'STAFF']} requiredPermissions={["inventory.read"]}>
+                    <AdminLayout title="Danh sách kho" />
+                </PrivateRoute>
+            }>
+                <Route index element={<WarehouseList />} />
             </Route>
             <Route path="/inventory" element={
                 <PrivateRoute allowedRoles={['ADMIN', 'STAFF']} requiredPermissions={["inventory.read"]}>
