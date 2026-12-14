@@ -15,7 +15,7 @@ export default function Sidebar({ collapsed = false, onCollapse, onClose }) {
                 {onClose && <button type="button" className="kido-icon-button kido-menu-close"
                     aria-label="Đóng menu" onClick={onClose}><X size={20} /></button>}
             </div>
-            <SidebarMenu collapsed={collapsed} onExpand={onCollapse} onNavigate={onClose} />
+            <SidebarMenu collapsed={collapsed} onNavigate={onClose} />
             <div className="kido-sidebar-footer">
                 <a className="kido-nav-link" href={STOREFRONT_URL} target="_blank" rel="noreferrer" onClick={onClose}
                     aria-label="Về cửa hàng" title={collapsed ? 'Về cửa hàng' : undefined}>

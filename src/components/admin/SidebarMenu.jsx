@@ -1,7 +1,6 @@
-import { useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
-    BarChart3, BookOpen, ChevronDown, CreditCard, Images, LayoutDashboard, MessageSquare,
+    BarChart3, BookOpen, CreditCard, Images, LayoutDashboard, MessageSquare,
     Package, Settings, ShoppingBag, Tags, TicketPercent, Truck, UserRound, Users, Warehouse,
 } from 'lucide-react';
 import { hasPermission } from '../../utils/permission';
@@ -35,25 +34,17 @@ const sections = [
     ],
 ];
 
-function InventoryMenu({ active, collapsed, onExpand, onNavigate }) {
-    const entries = useInventoryNavigation();
-    const [expanded, setExpanded] = useState(active);
-    const open = !collapsed && expanded;
-    return <>
-        <button className="kido-nav-link" type="button" aria-label="Kho" aria-expanded={open}
-            title={collapsed ? 'Kho' : undefined} data-active={active}
-            onClick={() => { if (collapsed) onExpand(); setExpanded(collapsed || !expanded); }}>
-            <Warehouse size={19} /><span>Kho</span><ChevronDown size={15} className="kido-nav-chevron" />
-        </button>
-        {open && <ul className="kido-nav-submenu">
-            {entries.map(({ path, label, exact }) => <li key={path}>
-                <NavLink end={exact} to={path} onClick={onNavigate} className="kido-nav-link">{label}</NavLink>
-            </li>)}
-        </ul>}
-    </>;
+// Kho là một mục duy nhất; các nghiệp vụ kho chuyển qua tab trong trang (InventoryHub).
+function InventoryMenu({ active, collapsed, onNavigate }) {
+    const [first] = useInventoryNavigation();
+    if (!first) return null;
+    return <Link to={first.path} onClick={onNavigate} className="kido-nav-link" aria-label="Kho"
+        title={collapsed ? 'Kho' : undefined} aria-current={active ? 'page' : undefined}>
+        <Warehouse size={19} /><span>Kho</span>
+    </Link>;
 }
 
-export default function SidebarMenu({ collapsed, onExpand, onNavigate }) {
+export default function SidebarMenu({ collapsed, onNavigate }) {
     const { pathname } = useLocation();
     const currentPath = pathname.replace(/\/+$/, '');
     const inInventory = isInventoryPath(currentPath);
@@ -64,8 +55,7 @@ export default function SidebarMenu({ collapsed, onExpand, onNavigate }) {
             if (!visibleItems.length) return null;
             return <ul className="kido-nav-group" key={items[0].path}>
                 {visibleItems.map(({ path, label, icon: Icon, group, matchNested }) => <li key={path}>
-                    {group ? <InventoryMenu key={inInventory} active={inInventory} collapsed={collapsed}
-                        onExpand={onExpand} onNavigate={onNavigate} />
+                    {group ? <InventoryMenu active={inInventory} collapsed={collapsed} onNavigate={onNavigate} />
                         : <Link to={path} onClick={onNavigate} className="kido-nav-link" aria-label={label}
                             title={collapsed ? label : undefined}
                             aria-current={currentPath === path || (matchNested && currentPath.startsWith(path + '/')) ? 'page' : undefined}>
