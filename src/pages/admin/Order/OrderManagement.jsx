@@ -416,6 +416,8 @@ export default function OrderManager() {
                             <tr>
                                 <th>Mã đơn</th>
                                 <th>Người nhận</th>
+                                <th>Số điện thoại</th>
+                                <th>Địa chỉ</th>
                                     <th>Ngày đặt</th>
                                 <th>Trạng thái</th>
                                 <th>Phương thức</th>
@@ -427,7 +429,7 @@ export default function OrderManager() {
                         </thead>
 
                         <tbody>
-                            {orders.length === 0 && <tr><td colSpan={9}><EmptyState>Không có đơn hàng nào.</EmptyState></td></tr>}
+                            {orders.length === 0 && <tr><td colSpan={11}><EmptyState>Không có đơn hàng nào.</EmptyState></td></tr>}
                             {orders.map((o) => {
                                 const shipping = getOrderShipping(o);
                                 return (
@@ -450,11 +452,9 @@ export default function OrderManager() {
                                         </td>
 
 
-                                        <td>
-                                            <div>{shipping.name || getCustomerName(o)}</div>
-                                            {shipping.phone && <div className="small text-muted">{shipping.phone}</div>}
-                                            {shipping.address && <div className="small text-muted">{shipping.address}</div>}
-                                        </td>
+                                        <td>{shipping.name || getCustomerName(o)}</td>
+                                        <td className="text-nowrap">{shipping.phone || "—"}</td>
+                                        <td>{shipping.address || "—"}</td>
 
                                         <td>{formatDate(o.orderDate)}</td>
 
