@@ -1,0 +1,77 @@
+.xmas-theme { display: contents; }
+
+.xmas-overlay,
+.xmas-lights {
+  position: fixed;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.xmas-overlay {
+  inset: 0;
+  z-index: 15;
+}
+
+/* Keep the sidebar and inline SKU dropdown above snow, below the topbar (30). */
+.xmas-light ~ .kido-admin :is(.kido-desktop-nav, .admin-select__menu) {
+  z-index: 20;
+}
+
+.xmas-lights {
+  z-index: 31;
+  inset: 0 0 auto;
+  height: 8px;
+  display: flex;
+  justify-content: space-around;
+  border-top: 1px solid #146b3a;
+}
+
+.xmas-bulb {
+  width: 5px;
+  height: 5px;
+  border-radius: 2px 2px 50% 50%;
+  background: var(--xmas-bulb);
+  box-shadow: 0 0 4px var(--xmas-bulb), inset 0 1px 1px #fff9;
+  animation: xmas-twinkle 3.8s ease-in-out infinite;
+}
+
+.xmas-bulb:nth-child(even) { margin-top: 1px; }
+
+.xmas-snow { opacity: 0.55; }
+
+.xmas-flake {
+  position: absolute;
+  top: -10px;
+  width: var(--xmas-size);
+  height: var(--xmas-size);
+  border-radius: 50%;
+  background: #d8edfb;
+  box-shadow: 0 0 2px #477ba5a6;
+  opacity: var(--xmas-opacity);
+  animation: xmas-fall var(--xmas-speed) var(--xmas-start) linear infinite;
+}
+
+@keyframes xmas-fall {
+  25% { transform: translate(calc(var(--xmas-drift) * -0.45), 25vh); }
+  55% { transform: translate(var(--xmas-drift), 55vh); }
+  80% { transform: translate(calc(var(--xmas-drift) * -0.3), 80vh); }
+  100% { transform: translate(var(--xmas-drift), calc(100vh + 20px)); }
+}
+
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: 0.58; }
+  50% { opacity: 1; }
+}
+
+@media (max-width: 640px) {
+  .xmas-bulb:nth-child(n + 25) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-snow { display: none; }
+  .xmas-bulb { animation: none; }
+}
+
+@media print {
+  .xmas-theme { display: none; }
+}
