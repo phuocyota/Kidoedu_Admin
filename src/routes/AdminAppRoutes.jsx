@@ -35,7 +35,7 @@ import { inventoryEntries, inventoryPermissions } from "../constants/inventoryNa
 function InventoryLayout({ title, permissions = inventoryPermissions.read, platform }) {
     const legacy = useLegacyInventory();
     if (platform && legacy) return <Navigate to="/inventory" replace />;
-    return <PrivateRoute allowedRoles={['ADMIN', 'STAFF']} requiredPermissions={permissions}>
+    return <PrivateRoute allowedRoles={['ADMIN']} requiredPermissions={permissions}>
         <AdminLayout title={title} />
     </PrivateRoute>;
 }
@@ -46,7 +46,7 @@ export default function AppRoutes() {
         <Routes>
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="/dashboard" element={
-                <PrivateRoute allowedRoles={['ADMIN', 'STAFF']}>
+                <PrivateRoute allowedRoles={['ADMIN']}>
                     <AdminLayout title="Tổng quan" />
                 </PrivateRoute>
             }>
@@ -56,7 +56,7 @@ export default function AppRoutes() {
                 <Route index element={<ProductManagement />} />
             </Route>
             <Route path="/attributes" element={
-                <PrivateRoute allowedRoles={['ADMIN', 'STAFF']}>
+                <PrivateRoute allowedRoles={['ADMIN']}>
                     <AdminLayout title="Thuộc tính & Tag" />
                 </PrivateRoute>
             }>
@@ -64,7 +64,7 @@ export default function AppRoutes() {
             </Route>
             <Route path="/orders" element={
                 <PrivateRoute
-                    allowedRoles={['ADMIN', 'STAFF']}
+                    allowedRoles={['ADMIN']}
                     requiredPermissions={["order.read"]}
                 >
                     <AdminLayout title="Đơn hàng" />
@@ -75,7 +75,7 @@ export default function AppRoutes() {
                 <Route index element={<OrderManagement />} />
             </Route>
             <Route path="/customers" element={
-                <PrivateRoute allowedRoles={['ADMIN', 'STAFF']} requiredPermissions={['user.read']}>
+                <PrivateRoute allowedRoles={['ADMIN']} requiredPermissions={['user.read']}>
                     <AdminLayout title="Khách hàng" />
                 </PrivateRoute>
             }>
@@ -98,7 +98,7 @@ export default function AppRoutes() {
                 <Route index element={<Shipping />} />
             </Route>
             <Route path="/huong-dan" element={
-                <PrivateRoute allowedRoles={['ADMIN', 'STAFF']}>
+                <PrivateRoute allowedRoles={['ADMIN']}>
                     <AdminLayout title="Hướng dẫn" />
                 </PrivateRoute>
             }>
@@ -108,21 +108,21 @@ export default function AppRoutes() {
                 <Route index element={<SystemSettings />} />
             </Route>
             <Route path="/ware-house" element={
-                <PrivateRoute allowedRoles={['ADMIN', 'STAFF']} requiredPermissions={["inventory.read"]}>
+                <PrivateRoute allowedRoles={['ADMIN']} requiredPermissions={["inventory.read"]}>
                     <AdminLayout title="Kho hàng" />
                 </PrivateRoute>
             }>
                 <Route index element={<WareHouse />} />
             </Route>
             <Route path="/inventory/warehouses" element={
-                <PrivateRoute allowedRoles={['ADMIN', 'STAFF']} requiredPermissions={["inventory.read"]}>
+                <PrivateRoute allowedRoles={['ADMIN']} requiredPermissions={["inventory.read"]}>
                     <AdminLayout title="Danh sách kho" />
                 </PrivateRoute>
             }>
                 <Route index element={<WarehouseList />} />
             </Route>
             <Route path="/inventory" element={
-                <PrivateRoute allowedRoles={['ADMIN', 'STAFF']} requiredPermissions={["inventory.read"]}>
+                <PrivateRoute allowedRoles={['ADMIN']} requiredPermissions={["inventory.read"]}>
                     <AdminLayout title="Tồn kho" />
                 </PrivateRoute>
             }>

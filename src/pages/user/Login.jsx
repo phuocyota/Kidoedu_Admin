@@ -6,7 +6,7 @@ import logo from '../../assets/admin/Logo.png';
 import { getAuthInfo } from '../../utils/getAuthInfo';
 import './Login.css';
 
-const ADMIN_ROLES = ["ADMIN", "STAFF"];
+const ADMIN_ROLES = ["ADMIN"];
 
 export default function Login() {
     const [email, setEmail] = useState('');

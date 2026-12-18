@@ -6,7 +6,7 @@ import Forbidden from './pages/Forbidden';
 import { InventoryPlatformProvider } from './pages/admin/Inventory/InventoryPlatform';
 
 /** Trang quản trị admin.kidoedu.edu.vn — chỉ ADMIN/STAFF. */
-export const ADMIN_ROLES = ['ADMIN', 'STAFF'];
+export const ADMIN_ROLES = ['ADMIN'];
 
 export default function App() {
   return (
