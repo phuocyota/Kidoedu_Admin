@@ -2,7 +2,6 @@ import { useCallback, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { DataTable, RequestState } from '../../../components/admin/AdminUI';
 import AttributeEditor from './AttributeEditor';
-import CategoryAttributes from './CategoryAttributes';
 import { attributeApi, errorMessage, isConflict } from './attributeApi';
 import { ActionDialog, dataTypes, ItemStatus, ListFilters, useRequest } from './AttributeUI';
 
@@ -53,22 +52,16 @@ export default function AttributeTab({ canManage }) {
     const [editor, setEditor] = useState(null);
     const [deleting, setDeleting] = useState(null);
     const [notice, setNotice] = useState('');
-    const [revision, setRevision] = useState(0);
     const load = useCallback((signal) => attributeApi.list({
         q: query || undefined, status: status === '' ? undefined : Number(status),
     }, signal), [query, status]);
     const request = useRequest(load, 'Không tải được danh sách thuộc tính.');
 
-    function refresh() {
-        request.retry();
-        setRevision((value) => value + 1);
-    }
-
     function saved(message) {
         setEditor(null);
         setDeleting(null);
         setNotice(message);
-        refresh();
+        request.retry();
     }
 
     const tableColumns = [...columns, {
@@ -93,9 +86,8 @@ export default function AttributeTab({ canManage }) {
             {request.data && <DataTable columns={tableColumns} rows={request.data} rowKey={(row) => row.attributeId}
                 empty="Không tìm thấy thuộc tính." />}
         </div>
-        <CategoryAttributes canManage={canManage} revision={revision} />
         {editor && <AttributeEditor id={editor.id} canManage={canManage}
-            onClose={() => setEditor(null)} onRefresh={refresh} onSaved={saved} />}
+            onClose={() => setEditor(null)} onRefresh={request.retry} onSaved={saved} />}
         {canManage && deleting && <DeleteAttribute attribute={deleting} canManage={canManage}
             onClose={() => setDeleting(null)} onSaved={saved} />}
     </>;

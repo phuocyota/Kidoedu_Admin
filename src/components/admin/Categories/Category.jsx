@@ -1,5 +1,7 @@
 import axios from "axios";
 import React, { useEffect, useMemo, useState } from "react";
+import api from "../../../utils/axiosClient";
+import { errorMessage } from "../../../pages/admin/Attributes/attributeApi";
 import CategoryItem from "./CategoryItem";
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 export default function Category({ onChange, onChanged }) {
@@ -44,17 +46,17 @@ export default function Category({ onChange, onChanged }) {
   // ===== DELETE =====
   const handleDelete = async (id, isParent = false) => {
     const confirmMsg = isParent
-      ? "Danh mục này là danh mục cha. Xoá nó sẽ xoá luôn các danh mục con."
+      ? "Không thể xoá danh mục cha khi vẫn còn danh mục con. Bạn có chắc chắn muốn xoá danh mục này?"
       : "Bạn có chắc chắn muốn xoá danh mục này?";
     if (!window.confirm(confirmMsg)) return;
 
     try {
-      await axios.delete(`${process.env.REACT_APP_API_URL}/categories/${id}`);
+      await api.delete(`/categories/${id}`);
       await fetchRoots();
       onChanged?.();
     } catch (error) {
       console.error(error);
-      alert("Không thể xoá danh mục!");
+      alert(errorMessage(error, "Không thể xoá danh mục!"));
     }
   };
 
@@ -68,7 +70,7 @@ export default function Category({ onChange, onChanged }) {
         parentCategoryId: parentId || null,
       };
 
-      const res = await axios.post(`${process.env.REACT_APP_API_URL}/categories`, dto);
+      const res = await api.post("/categories", dto);
       const newCatRaw = res.data;
 
       const newCat = {
@@ -95,7 +97,7 @@ export default function Category({ onChange, onChanged }) {
       onChanged?.();
     } catch (err) {
       console.error(err);
-      alert("Thêm danh mục thất bại!");
+      alert(errorMessage(err, "Thêm danh mục thất bại!"));
     }
   };
   // ===== UPDATE =====
@@ -103,7 +105,7 @@ export default function Category({ onChange, onChanged }) {
     if (!newName.trim()) return alert("Tên danh mục không được để trống!");
 
     try {
-      await axios.patch(`${process.env.REACT_APP_API_URL}/categories/${id}`, {
+      await api.patch(`/categories/${id}`, {
         categoryName: newName,
       });
 
@@ -111,7 +113,7 @@ export default function Category({ onChange, onChanged }) {
       onChanged?.();
     } catch (err) {
       console.error(err);
-      alert("Cập nhật danh mục thất bại!");
+      alert(errorMessage(err, "Cập nhật danh mục thất bại!"));
     }
   };
 
