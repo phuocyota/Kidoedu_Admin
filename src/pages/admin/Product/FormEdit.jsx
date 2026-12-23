@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import api from "../../../utils/axiosClient";
 import ProductImages from "../../../components/admin/FormEdit/ProductImages";
 import RichTextEditor from "../../../components/admin/RichTextEditor";
+import BrandSelect from "../../../components/admin/Brands/BrandSelect";
 import CategorySelect from "../../../components/admin/Categories/CategorySelect";
 import HighlightTagsInput from "../../../components/admin/ProductTags/HighlightTagsInput";
 import ProductOptionsSection from "../../../components/admin/ProductOptions/ProductOptionsSection";
@@ -56,6 +57,7 @@ export default function ModalEditProduct({
     const [price, setPrice] = useState("");
     const [optionsState, setOptionsState] = useState(() => emptyOptionsState());
     const [optionsStatus, setOptionsStatus] = useState("idle"); // idle | loading | ready | error
+    const [brandId, setBrandId] = useState(null);
     const [categoryId, setCategoryId] = useState(null);
     const [statusEdu, setStatusEdu] = useState(0);
     const [tags, setTags] = useState([]);
@@ -76,6 +78,7 @@ export default function ModalEditProduct({
         });
         setPrice(product.price ?? "");
         setCategoryId(product.category?.categoryId ?? null);
+        setBrandId(product.brandId ?? null);
         setTags((product.tags ?? []).map((t) => t.name));
         setStatusEdu(product.status ?? 0);
     };
@@ -96,6 +99,7 @@ export default function ModalEditProduct({
 
         setPrice(product.price || "");
         setCategoryId(product.category?.categoryId || null);
+        setBrandId(product.brandId ?? null);
         setTags((product.tags || []).map((t) => t.name));
         setStatusEdu(product.status || 0);
     }, [product]);
@@ -150,6 +154,7 @@ export default function ModalEditProduct({
         // === 1. Thông tin cơ bản ===
         formData.append("productName", (form.productName || "").trim());
         formData.append("categoryId", String(categoryId));
+        formData.append("brandId", String(brandId ?? ""));
         formData.append("price", String(Number(price) || 0));
         formData.append("tags", JSON.stringify(tags));
         formData.append("status", String(statusEdu));
@@ -376,6 +381,14 @@ export default function ModalEditProduct({
                                         disabled={isLoading}
                                         required
                                         error={touched && !categoryId ? "Hãy chọn danh mục" : undefined}
+                                    />
+                                </div>
+                                <div className="mb-3">
+                                    <BrandSelect
+                                        value={brandId}
+                                        onChange={setBrandId}
+                                        currentName={brandId === product?.brandId ? product?.brand?.name : undefined}
+                                        disabled={isLoading}
                                     />
                                 </div>
                                 {hasPermission(["product.status"]) && (

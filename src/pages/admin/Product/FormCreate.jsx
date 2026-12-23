@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Modal } from "bootstrap/dist/js/bootstrap.bundle.min.js";
 import api from "../../../utils/axiosClient";
 
+import BrandSelect from "../../../components/admin/Brands/BrandSelect";
 import CategorySelect from "../../../components/admin/Categories/CategorySelect";
 import ProductImages from "../../../components/admin/FormEdit/ProductImages";
 import RichTextEditor from "../../../components/admin/RichTextEditor";
@@ -80,6 +81,7 @@ function Checklist({ items }) {
    ========================================================================= */
 
 export default function FormCreate({ onProductAdded }) {
+    const [brandId, setBrandId] = useState(null);
     const [categoryId, setCategoryId] = useState(null);
     const [statusCreate, setStatusCreate] = useState(0);
     const [optionsState, setOptionsState] = useState(() => emptyOptionsState());
@@ -101,6 +103,7 @@ export default function FormCreate({ onProductAdded }) {
     const resetAll = () => {
         setForm(emptyForm);
         setCategoryId(null);
+        setBrandId(null);
         setStatusCreate(0);
         setOptionsState(emptyOptionsState());
         setTouched(false);
@@ -143,6 +146,7 @@ export default function FormCreate({ onProductAdded }) {
             formData.append("tags", JSON.stringify(form.tags));
             formData.append("status", String(statusCreate));
             if (categoryId) formData.append("categoryId", String(categoryId));
+            formData.append("brandId", String(brandId ?? ""));
             formData.append("createdBy", String(auth.role.id));
 
             // ===== ẢNH =====
@@ -328,6 +332,13 @@ export default function FormCreate({ onProductAdded }) {
                                                 disabled={isSaving}
                                                 required
                                                 error={touched && !categoryId ? "Hãy chọn danh mục." : undefined}
+                                            />
+                                        </div>
+                                        <div className="mb-3">
+                                            <BrandSelect
+                                                value={brandId}
+                                                onChange={setBrandId}
+                                                disabled={isSaving}
                                             />
                                         </div>
 
