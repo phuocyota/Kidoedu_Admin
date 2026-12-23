@@ -85,7 +85,7 @@ export default function CustomerDetail() {
             <div className="admin-stat-grid mb-3">
                 <StatCard icon={ShoppingBag} label="Số đơn" value={formatNumber(customer.orderCount)} />
                 <StatCard icon={Wallet} tone="green" label="Tổng chi tiêu" value={formatCurrency(customer.totalSpent)} />
-                <StatCard icon={CalendarDays} tone="indigo" label="Đơn gần nhất" value={formatDate(customer.lastOrderAt)} />
+                <StatCard icon={CalendarDays} tone="highlight" label="Đơn gần nhất" value={formatDate(customer.lastOrderAt)} />
             </div>
             <section className="card mb-3">
                 <h2 className="card-header h6 mb-0">Sổ địa chỉ giao hàng</h2>

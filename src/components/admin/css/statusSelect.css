@@ -1,46 +1,46 @@
 /* option màu */
 .opt-pending {
-    background-color: #fff3cd;
-    color: #856404;
+    background-color: var(--kido-warning-bg);
+    color: var(--kido-warning);
 }
 
 .opt-confirmed {
-    background-color: #d1ecf1;
-    color: #0c5460;
+    background-color: var(--kido-bg);
+    color: var(--kido-primary-hover);
 }
 
 .opt-shipping {
-    background-color: #cce5ff;
-    color: #004085;
+    background-color: var(--kido-blue-tint);
+    color: var(--kido-sidebar);
 }
 
 .opt-completed {
-    background-color: #d4edda;
-    color: #155724;
+    background-color: var(--kido-success-bg);
+    color: var(--kido-success);
 }
 
 .opt-cancelled {
-    background-color: #f8d7da;
-    color: #721c24;
+    background-color: var(--kido-danger-bg);
+    color: var(--kido-danger);
 }
 
 /* select đổi màu theo trạng thái đang chọn */
 .status-Pending {
-    background-color: #fff3cd;
+    background-color: var(--kido-warning-bg);
 }
 
 .status-Confirmed {
-    background-color: #d1ecf1;
+    background-color: var(--kido-bg);
 }
 
 .status-Shipping {
-    background-color: #cce5ff;
+    background-color: var(--kido-blue-tint);
 }
 
 .status-Completed {
-    background-color: #d4edda;
+    background-color: var(--kido-success-bg);
 }
 
 .status-Cancelled {
-    background-color: #f8d7da;
+    background-color: var(--kido-danger-bg);
 }

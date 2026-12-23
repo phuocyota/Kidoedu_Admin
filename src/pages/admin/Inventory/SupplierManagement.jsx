@@ -103,7 +103,7 @@ export default function SupplierManagement() {
                 <RefreshCw size={16} /> Làm mới
             </button>} />
         {!loading && !error && <div className="admin-stat-grid mb-3">
-            <StatCard icon={Truck} tone="indigo" label={search || owner ? 'Nhà cung cấp khớp bộ lọc' : 'Tổng số nhà cung cấp'}
+            <StatCard icon={Truck} tone="highlight" label={search || owner ? 'Nhà cung cấp khớp bộ lọc' : 'Tổng số nhà cung cấp'}
                 value={total.toLocaleString('vi-VN')} />
         </div>}
         <div className="card">

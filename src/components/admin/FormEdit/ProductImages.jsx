@@ -142,7 +142,7 @@ export default function ProductImages({ form, setForm, hideTitle = false }) {
                                         maxHeight: 450,
                                         width: '100%',
                                         objectFit: 'contain',
-                                        background: '#fff',
+                                        background: 'var(--kido-card)',
                                     }}
                                 />
                             </div>
@@ -190,10 +190,10 @@ export default function ProductImages({ form, setForm, hideTitle = false }) {
                                             maxWidth: '420px',
                                             objectFit: 'cover',
                                             border: img.isPrimary
-                                                ? '5px solid #0d6efd'
-                                                : '3px solid #e9ecef',
+                                                ? '5px solid var(--kido-primary)'
+                                                : '3px solid var(--kido-control-line)',
                                             boxShadow:
-                                                '0 8px 25px rgba(0,0,0,0.15)',
+                                                '0 8px 25px rgba(var(--kido-text-rgb), .15)',
                                             transition: 'all 0.3s ease',
                                             cursor: 'pointer',
                                         }}

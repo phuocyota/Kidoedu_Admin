@@ -239,7 +239,7 @@ export default function CreateOrderModal({ show, onClose, onCreated }) {
     if (!show) return null;
 
     return (
-        <div className="modal d-block" style={{ background: "rgba(0,0,0,0.5)" }} role="dialog" aria-modal="true" aria-labelledby="create-order-title">
+        <div className="modal d-block" style={{ background: "var(--kido-backdrop)" }} role="dialog" aria-modal="true" aria-labelledby="create-order-title">
             <div className="modal-dialog modal-lg">
                 <div className="modal-content">
 

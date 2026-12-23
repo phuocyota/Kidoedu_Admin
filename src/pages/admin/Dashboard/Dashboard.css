@@ -14,8 +14,8 @@
     min-height: 132px;
     padding: clamp(20px, 3vw, 35px);
     border-radius: 13px;
-    color: #fff;
-    background: linear-gradient(112deg, #1d4ed8 0%, var(--kido-primary) 52%, var(--kido-accent));
+    color: var(--kido-card);
+    background: var(--kido-gradient);
 }
 
 .kido-dashboard-intro::before, .kido-dashboard-intro::after {
@@ -33,8 +33,8 @@
 
 .kido-dashboard-intro::before { top: -99px; background: rgb(255 255 255 / 7%); }
 .kido-dashboard-intro::after { right: -5%; top: -55px; background: rgb(255 255 255 / 5%); }
-.kido-dashboard-intro h1 { margin: 0 0 10px; font-size: clamp(1.55rem, 2.45vw, 2.15rem); font-weight: 750; letter-spacing: -.035em; }
-.kido-dashboard-intro p { display: flex; gap: 8px; align-items: center; margin: 0; color: #dbeafe; font-size: .89rem; }
+.kido-dashboard-intro h1 { color: inherit; margin: 0 0 10px; font-size: clamp(1.55rem, 2.45vw, 2.15rem); font-weight: 750; letter-spacing: -.035em; }
+.kido-dashboard-intro p { display: flex; gap: 8px; align-items: center; margin: 0; color: var(--kido-blue-tint); font-size: .89rem; }
 
 .kido-dashboard-cta {
     display: inline-flex;
@@ -43,15 +43,15 @@
     flex: none;
     padding: 11px 13px;
     border-radius: 9px;
-    background: #fff;
+    background: var(--kido-card);
     color: var(--kido-primary);
     font-size: .83rem;
     font-weight: 700;
     text-decoration: none;
 }
 
-.kido-dashboard-cta:hover { color: #1e40af; background: #eff6ff; }
-.kido-dashboard-intro .kido-dashboard-cta:focus-visible { outline-color: white; }
+.kido-dashboard-cta:hover { color: var(--kido-sidebar); background: var(--kido-blue-tint); }
+.kido-dashboard-intro .kido-dashboard-cta:focus-visible { outline-color: var(--kido-card); }
 .kido-dashboard-section, .kido-dashboard-charts { margin-top: 23px; }
 .kido-section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .kido-section-heading h2 { margin: 0; font-size: 1rem; font-weight: 750; }
@@ -60,10 +60,10 @@
 .kido-charts-row { display: grid; gap: 15px; }
 .kido-chart-panel {
     min-width: 0;
-    background: #fff;
+    background: var(--kido-card);
     border: 1px solid var(--kido-line);
     border-radius: 13px;
-    box-shadow: 0 2px 4px rgb(32 39 79 / 4%);
+    box-shadow: 0 2px 4px rgba(var(--kido-text-rgb), 4%);
 }
 
 .kido-charts-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -76,17 +76,17 @@
 .kido-chart-heading select {
     min-height: 34px;
     padding: 4px 7px;
-    border: 1px solid var(--kido-line);
+    border: 1px solid var(--kido-control-line);
     border-radius: 7px;
-    background: #fff;
+    background: var(--kido-card);
     color: var(--kido-text);
     font-size: .78rem;
 }
 
 .kido-chart-summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 7px 12px; min-height: 30px; font-size: .76rem; color: var(--kido-muted); }
 .kido-chart-summary strong { font-size: 1.36rem; line-height: 1.15; color: var(--kido-text); letter-spacing: -.035em; }
-.kido-growth { color: #147251; }
-.kido-growth--down { color: #a82a46; }
+.kido-growth { color: var(--kido-success); }
+.kido-growth--down { color: var(--kido-danger); }
 .kido-chart-message {
     display: grid;
     place-content: center;
@@ -99,13 +99,13 @@
 .kido-dashboard-notice { gap: 9px; color: var(--kido-muted); }
 .kido-dashboard-notice button {
     padding: 5px 11px;
-    border: 1px solid #ded8fa;
+    border: 1px solid var(--kido-primary);
     border-radius: 7px;
     color: var(--kido-primary);
-    background: #f5f2ff;
+    background: var(--kido-bg);
     font-weight: 650;
 }
-.kido-dashboard-notice button:hover { background: #ece5ff; }
+.kido-dashboard-notice button:hover { background: var(--kido-blue-tint); }
 
 @media (max-width: 1180px) and (min-width: 992px) {
     .kido-charts-primary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -119,3 +119,8 @@
     .kido-dashboard-intro { flex-direction: column; align-items: flex-start; gap: 15px; }
     .kido-dashboard-section, .kido-dashboard-charts { margin-top: 17px; }
 }
+
+.kido-chart-panel .apexcharts-line-series .apexcharts-series:nth-child(2) .apexcharts-line {
+    filter: drop-shadow(0 1px var(--kido-warning)) drop-shadow(0 -1px var(--kido-warning));
+}
+.kido-chart-panel .apexcharts-legend-marker { outline: 1px solid var(--kido-text); }

@@ -5,5 +5,5 @@
 
 .warehouse-card:hover {
     transform: translateY(-6px);
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 12px 24px rgba(var(--kido-text-rgb), 0.08);
 }

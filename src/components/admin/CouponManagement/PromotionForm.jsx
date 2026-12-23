@@ -99,7 +99,7 @@ export default function PromotionForm({ open, initial, onClose, onSubmit, pendin
                             <label className="form-label">Đối tượng</label>
                             {form.type === 'ORDER'
                                 ? <input className="form-control" disabled value="Toàn bộ đơn hàng" />
-                                : <AsyncSelect key={form.type} cacheOptions defaultOptions loadOptions={loadTargets}
+                                : <AsyncSelect classNamePrefix="admin-select" key={form.type} cacheOptions defaultOptions loadOptions={loadTargets}
                                     value={form.ref} onChange={(option) => set('ref', option)} isClearable
                                     placeholder={form.type === 'PRODUCT_DETAIL' ? 'Tìm SKU: tên, màu, size… (VD: iphone đỏ)' : `Tìm ${PROMOTION_TYPES[form.type].toLowerCase()}…`}
                                     noOptionsMessage={() => 'Không tìm thấy'} loadingMessage={() => 'Đang tìm…'} />}

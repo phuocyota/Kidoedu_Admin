@@ -1,12 +1,12 @@
 .admin-login {
-    --login-text: #0f172a;
-    --login-muted: #52647d;
-    --login-primary: #2563eb;
-    --login-primary-hover: #1d4ed8;
+    --login-text: var(--kido-text);
+    --login-muted: var(--kido-muted);
+    --login-primary: var(--kido-primary);
+    --login-primary-hover: var(--kido-primary-hover);
     display: grid;
     min-height: 100vh;
     min-height: 100dvh;
-    background: #f1f5f9;
+    background: var(--kido-bg);
     color: var(--login-text);
     font-family: "Inter", system-ui, sans-serif;
 }
@@ -24,10 +24,10 @@
 .admin-login .admin-login__card {
     width: min(100%, 460px);
     padding: clamp(22px, 4vw, 44px);
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--kido-line);
     border-radius: 20px;
-    background: #fff;
-    box-shadow: 0 18px 44px rgb(15 23 42 / 8%), 0 2px 6px rgb(15 23 42 / 4%);
+    background: var(--kido-card);
+    box-shadow: inset 0 4px var(--kido-accent), 0 18px 44px rgba(var(--kido-text-rgb), 8%), 0 2px 6px rgba(var(--kido-text-rgb), 4%);
 }
 
 .admin-login .admin-login__mobile-logo {
@@ -79,14 +79,14 @@
 .admin-login .form-control {
     min-height: 48px;
     padding-inline-start: 42px;
-    border-color: #7b8ca3;
+    border-color: var(--kido-control-line);
     border-radius: 9px;
     color: var(--login-text);
 }
 
 .admin-login .form-control:focus {
     border-color: var(--login-primary);
-    box-shadow: 0 0 0 3px rgb(37 99 235 / 19%);
+    box-shadow: var(--kido-focus);
 }
 
 .admin-login .admin-login__input--password .form-control {
@@ -108,7 +108,7 @@
 }
 
 .admin-login .admin-login__password-toggle:hover {
-    background: #eff6ff;
+    background: var(--kido-blue-tint);
     color: var(--login-primary-hover);
 }
 
@@ -117,10 +117,10 @@
     --bs-btn-border-color: var(--login-primary);
     --bs-btn-hover-bg: var(--login-primary-hover);
     --bs-btn-hover-border-color: var(--login-primary-hover);
-    --bs-btn-active-bg: #1e40af;
-    --bs-btn-active-border-color: #1e40af;
-    --bs-btn-disabled-bg: #45659f;
-    --bs-btn-disabled-border-color: #45659f;
+    --bs-btn-active-bg: var(--kido-sidebar);
+    --bs-btn-active-border-color: var(--kido-sidebar);
+    --bs-btn-disabled-bg: var(--kido-muted);
+    --bs-btn-disabled-border-color: var(--kido-muted);
     --bs-btn-disabled-opacity: 1;
     display: flex;
     align-items: center;
@@ -146,11 +146,8 @@
         display: grid;
         align-items: center;
         padding: clamp(40px, 6vw, 96px);
-        background:
-            radial-gradient(ellipse at 24% 12%, rgb(59 130 246 / 34%), transparent 55%),
-            radial-gradient(circle, rgb(191 219 254 / 20%) 1px, transparent 1px) 0 0 / 24px 24px,
-            linear-gradient(145deg, #0f172a 20%, #172554 65%, #3730a3);
-        color: #fff;
+        background: var(--kido-gradient);
+        color: var(--kido-card);
     }
 
     .admin-login .admin-login__brand-content {
@@ -163,7 +160,7 @@
         margin-bottom: 32px;
         padding: 12px 16px;
         border-radius: 11px;
-        background: #fff;
+        background: var(--kido-card);
     }
 
     .admin-login .admin-login__brand-mark img {
@@ -181,7 +178,7 @@
 
     .admin-login .admin-login__tagline {
         margin: 0;
-        color: #dbeafe;
+        color: var(--kido-blue-tint);
         font-size: 1.125rem;
     }
 

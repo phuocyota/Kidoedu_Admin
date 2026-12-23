@@ -1,18 +1,22 @@
 .layout-page {
-    background: #0b2451;
-    /* nền xanh đậm giống ảnh */
+    background: var(--kido-bg);
     background-size: cover;
     min-height: 100vh;
     padding-bottom: 150px;
     position: relative;
 }
 
+.layout-page .layout-page { background-color: var(--kido-sidebar); }
+.layout-page .bg-primary .btn-outline-secondary { --bs-btn-color: var(--kido-card); --bs-btn-border-color: var(--kido-card); }
+
+.layout-page .btn:has(.banner-text):is(:hover, :focus-visible, :active) { background-color: var(--kido-primary-hover); }
+
 /* TOP PROMO */
 .top-promo {
     width: 100%;
     height: 60px;
-    background: #cc0000;
-    color: white;
+    background: var(--kido-sidebar);
+    color: var(--kido-card);
     text-align: center;
     font-weight: bold;
     line-height: 60px;
@@ -21,8 +25,8 @@
 .header {
     width: 100%;
     height: 60px;
-    background: #a7cc00;
-    color: white;
+    background: var(--kido-sidebar);
+    color: var(--kido-card);
     text-align: center;
     font-weight: bold;
     line-height: 60px;
@@ -33,7 +37,7 @@
     display: flex;
     justify-content: center;
     gap: 20px;
-    background: #ffffff99;
+    background: var(--kido-neutral-bg);
     backdrop-filter: blur(12px);
     padding: 12px;
 }
@@ -46,8 +50,8 @@
 }
 
 .menu-item.active {
-    background: #00c4d6;
-    color: white;
+    background: var(--kido-primary);
+    color: var(--kido-card);
 }
 
 /* SIDEBAR + SLIDER BLOCK */
@@ -61,21 +65,21 @@
 /* SIDEBAR */
 .sidebar {
     width: 260px;
-    background: #fff;
+    background: var(--kido-card);
 }
 
 .sidebar-title {
     font-weight: bold;
-    background: #e63946;
+    background: var(--kido-sidebar);
     padding: 10px;
-    color: white;
+    color: var(--kido-card);
     border-radius: 8px;
     margin-bottom: 10px;
 }
 
 .sidebar-item {
     padding: 10px;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--kido-line);
 }
 
 
@@ -98,8 +102,8 @@
     width: 80px;
     height: 80px;
 
-    background: #6a4cfc;
-    color: white;
+    background: var(--kido-primary);
+    color: var(--kido-card);
     font-weight: bold;
     border-radius: 50%;
 
@@ -119,8 +123,8 @@
     width: 80px;
     height: 80px;
 
-    background: #6a4cfc;
-    color: white;
+    background: var(--kido-primary);
+    color: var(--kido-card);
     font-weight: bold;
     border-radius: 50%;
 
@@ -140,8 +144,8 @@
     width: 80px;
     height: 80px;
 
-    background: #ff3030;
-    color: white;
+    background: var(--kido-sidebar);
+    color: var(--kido-card);
     font-weight: bold;
     border-radius: 50%;
 
@@ -160,8 +164,8 @@
     right: 20px;
     width: 180px;
     height: 70px;
-    background: #ff3b2f;
-    color: white;
+    background: var(--kido-sidebar);
+    color: var(--kido-card);
     border-radius: 40px;
     text-align: center;
     font-weight: bold;
@@ -174,8 +178,8 @@
     right: 50%;
     width: 180px;
     height: 70px;
-    background: #ff3b2f;
-    color: white;
+    background: var(--kido-sidebar);
+    color: var(--kido-card);
     border-radius: 40px;
     text-align: center;
     font-weight: bold;
@@ -185,8 +189,8 @@
 .C1 {
     width: 30%;
     height: clamp(60px, 10vw, 120px);
-    background: #a7cc00;
-    color: white;
+    background: var(--kido-sidebar);
+    color: var(--kido-card);
     text-align: center;
     font-weight: bold;
     line-height: 60px;
@@ -203,8 +207,8 @@
 .C2 {
     width: 30%;
     height: clamp(60px, 10vw, 120px);
-    background: #a7cc00;
-    color: white;
+    background: var(--kido-sidebar);
+    color: var(--kido-card);
     text-align: center;
     font-weight: bold;
     line-height: 60px;
@@ -222,8 +226,8 @@
 .C3 {
     width: 30%;
     height: clamp(60px, 10vw, 120px);
-    background: #a7cc00;
-    color: white;
+    background: var(--kido-sidebar);
+    color: var(--kido-card);
     text-align: center;
     font-weight: bold;
     line-height: 60px;
@@ -258,12 +262,12 @@
     height: 190px;
     border-radius: 20px;
     overflow: hidden;
-    background: linear-gradient(145deg, #fdfbfb 0%, #ebedee 100%);
+    background: var(--kido-gradient);
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 8px;
-    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 6px 14px rgba(var(--kido-text-rgb), 0.08);
     transition: transform .25s ease, box-shadow .25s ease;
 }
 
@@ -305,7 +309,7 @@
     flex: 1;
     height: 483px;
     overflow: hidden;
-    background: #fff;
+    background: var(--kido-card);
     display: flex;
     flex-direction: column;
 }
@@ -338,7 +342,7 @@
     justify-content: center;
     gap: 10px;
     padding: 12px;
-    background: #f5f5f5;
+    background: var(--kido-neutral-bg);
 }
 
 .carousel-tab {
@@ -352,14 +356,14 @@
 }
 
 .carousel-tab.active {
-    border-bottom: 2px solid #ff3030;
-    color: #ff3030;
+    border-bottom: 2px solid var(--kido-primary);
+    color: var(--kido-primary);
 }
 
 .banner-text {
     font-size: 20px;
     font-weight: 600;
-    color: white;
+    color: var(--kido-card);
     padding: 12px;
     text-align: center;
     display: block;
@@ -378,11 +382,11 @@
 .clear-btn {
     background: transparent;
     border: none;
-    color: red;
+    color: var(--kido-danger);
     font-size: 14px;
     margin-left: 4px;
     cursor: pointer;
-    opacity: 0.6;
+    opacity: 1;
 }
 
 .clear-btn:hover {

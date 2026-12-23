@@ -49,7 +49,7 @@ export default function SupplierCreateModal({ show, onClose, onSaved, supplier =
             role="dialog"
             aria-modal="true"
             aria-label={editing ? "Sửa nhà cung cấp" : "Thêm nhà cung cấp"}
-            style={{ display: "block", background: "rgba(0,0,0,0.4)" }}
+            style={{ display: "block", background: "var(--kido-backdrop)" }}
         >
             <div className="modal-dialog modal-lg">
                 <div className="modal-content">

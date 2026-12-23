@@ -5,19 +5,19 @@
 
 .product-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
+    box-shadow: 0 8px 24px rgba(var(--kido-text-rgb), .15);
 }
 
 .variant-box {
-    border: 1px solid #eee;
+    border: 1px solid var(--kido-line);
     border-radius: 8px;
     padding: 10px;
-    background: #fafafa;
+    background: var(--kido-bg);
 }
 
 .variant-row {
     padding: 8px;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--kido-line);
 }
 
 .variant-row:last-child {
@@ -25,7 +25,7 @@
 }
 
 .variant-row:hover {
-    background: #f3f6ff;
+    background: var(--kido-blue-tint);
 }
 
 .pagination .page-link {
@@ -36,9 +36,9 @@
 .skeleton {
     height: 180px;
     background: linear-gradient(90deg,
-            #eee 25%,
-            #f5f5f5 50%,
-            #eee 75%);
+            var(--kido-line) 25%,
+            var(--kido-neutral-bg) 50%,
+            var(--kido-line) 75%);
     animation: skeleton 1.2s infinite;
 }
 

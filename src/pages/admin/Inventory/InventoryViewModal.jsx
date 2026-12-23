@@ -22,7 +22,7 @@ export default function InventoryViewModal({ show, onClose, data }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            style={{ display: "block", backgroundColor: "rgba(0,0,0,0.5)" }}
+            style={{ display: "block", backgroundColor: "var(--kido-backdrop)" }}
         >
             <div className="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
                 <div className="modal-content">

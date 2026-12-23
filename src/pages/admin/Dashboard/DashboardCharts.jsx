@@ -1,13 +1,15 @@
+import { brandColor } from '../../../layouts/admin/brandColors';
 import { useState } from 'react';
 import Chart from 'react-apexcharts';
 import { businessDate, formatMoney, formatNumber, formatPercent, shortDate, useDashboardData } from './dashboardData';
 
-const purple = '#653fe1';
+const primary = brandColor('primary');
+const accent = brandColor('accent');
 const chartOptions = {
-    chart: { toolbar: { show: false }, zoom: { enabled: false }, animations: { enabled: false }, fontFamily: 'inherit' },
+    chart: { foreColor: brandColor('muted'), toolbar: { show: false }, zoom: { enabled: false }, animations: { enabled: false }, fontFamily: 'inherit' },
     dataLabels: { enabled: false },
     stroke: { curve: 'smooth', width: 3 },
-    grid: { borderColor: '#eceef5', strokeDashArray: 4 },
+    grid: { borderColor: brandColor('line'), strokeDashArray: 4 },
     legend: { position: 'bottom', horizontalAlign: 'left' },
 };
 
@@ -55,7 +57,7 @@ export function RevenueChart() {
     const options = {
         ...chartOptions,
         ...moneyAxis,
-        colors: [purple],
+        colors: [primary],
         xaxis: { categories: rows.map((row) => shortDate(row.date)), tickAmount: 7 },
         markers: { size: rows.length === 1 ? 5 : 0 },
         fill: { type: 'gradient', gradient: { opacityFrom: 0.35, opacityTo: 0.05 } },
@@ -84,10 +86,11 @@ export function VisitorsChart() {
     const growth = previous > 0 ? (total - previous) / previous : null;
     const options = {
         ...chartOptions,
-        colors: [purple, '#c6b9f9'],
+        colors: [primary, accent],
         xaxis: { categories: offsets.map((offset) => shortDate(businessDate(offset))) },
         plotOptions: { bar: { borderRadius: 4, columnWidth: '65%' } },
-        stroke: { width: 0 },
+        stroke: { width: 1, colors: [brandColor('sidebar'), brandColor('warning')] },
+        fill: { opacity: 1 },
         tooltip: { x: { show: false } },
         yaxis: { min: 0, forceNiceScale: true, labels: { formatter: formatNumber } },
     };
@@ -120,8 +123,9 @@ export function PriceChart() {
     const options = {
         ...chartOptions,
         ...moneyAxis,
-        colors: [purple, '#188670'],
-        markers: { size: rows.length <= 14 ? 4 : 0 },
+        colors: [primary, accent],
+        fill: { opacity: 1 },
+        markers: { strokeColors: brandColor('text'), size: rows.length <= 14 ? 4 : 0 },
         xaxis: { categories: rows.map((row) => shortDate(row.date)), tickAmount: 7 },
     };
 
@@ -143,9 +147,9 @@ export function ProfitChart() {
         ...chartOptions,
         ...moneyAxis,
         legend: { show: false },
-        colors: ['#188670'],
+        colors: [brandColor('success')],
         plotOptions: {
-            bar: { borderRadius: 3, columnWidth: '55%', colors: { ranges: [{ from: -Infinity, to: -0.01, color: '#c9485e' }] } },
+            bar: { borderRadius: 3, columnWidth: '55%', colors: { ranges: [{ from: -Infinity, to: -0.01, color: brandColor('danger') }] } },
         },
         xaxis: {
             categories: rows.map((row) => row.product),

@@ -37,7 +37,7 @@ export default function Dashboard() {
                     <div className="card"><RequestState loading={loading} error={error && 'Không tải được các chỉ số kinh doanh.'} retry={retry} /></div>
                 ) : (
                     <div className="admin-stat-grid">
-                        <StatCard icon={Wallet} tone="indigo" accent label="Doanh thu"
+                        <StatCard icon={Wallet} tone="highlight" accent label="Doanh thu"
                             value={overview && formatMoney(overview.totalRevenue)}
                             note={overview ? `Giảm giá: ${formatMoney(overview.totalDiscount)}` : 'Đơn đã hoàn tất'} />
                         <StatCard icon={ShoppingBag} tone="blue" accent label="Đơn hàng"

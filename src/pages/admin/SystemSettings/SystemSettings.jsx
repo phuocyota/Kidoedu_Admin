@@ -1,3 +1,4 @@
+import { brandColor } from '../../../layouts/admin/brandColors';
 import React, { useEffect, useMemo, useState } from "react";
 import api from "../../../utils/axiosClient";
 import {
@@ -147,13 +148,28 @@ export default function SystemSettingsDashboard() {
             createTheme({
                 palette: {
                     mode: darkMode ? "dark" : "light",
-                    primary: { main: darkMode ? "#81d7c4" : "#116b60" },
-                    background: { default: darkMode ? "#122434" : "#f3f6f8" },
+                    ...(darkMode ? {
+                        primary: { main: "#81d7c4" },
+                        background: { default: "#122434" },
+                    } : {
+                        primary: { main: brandColor('primary'), dark: brandColor('primary-hover'), contrastText: brandColor('card') },
+                        background: { default: brandColor('bg'), paper: brandColor('card') },
+                        text: { primary: brandColor('text'), secondary: brandColor('muted') },
+                        divider: brandColor('line'),
+                        success: { main: brandColor('success') },
+                        warning: { main: brandColor('warning') },
+                        error: { main: brandColor('danger') },
+                    }),
                 },
                 typography: { fontFamily: "Inter, system-ui, sans-serif" },
                 shape: { borderRadius: 10 },
                 components: {
-                    MuiButton: { styleOverrides: { root: { textTransform: "none", fontWeight: 650 } } },
+                    ...(!darkMode && {
+                        MuiButtonBase: { styleOverrides: { root: { '&.Mui-focusVisible': { outline: '2px solid var(--kido-primary)', outlineOffset: 2 } } } },
+                        MuiOutlinedInput: { styleOverrides: { notchedOutline: { borderColor: brandColor('control-line') } } },
+                        MuiTypography: { styleOverrides: { h5: { color: brandColor('sidebar') }, h6: { color: brandColor('sidebar') } } },
+                    }),
+                    MuiButton: { styleOverrides: { root: { textTransform: "none", fontWeight: 650 }, ...(!darkMode && { outlined: { borderColor: brandColor('primary') } }) } },
                     MuiTableCell: { styleOverrides: { head: { fontWeight: 700 } } },
                     MuiPaper: {
                         styleOverrides: {

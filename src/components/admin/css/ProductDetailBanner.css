@@ -1,6 +1,6 @@
 .product-detail {
     width: 600px;
-    background: #fff;
+    background: var(--kido-card);
     padding: 20px;
 }
 
@@ -18,20 +18,20 @@
 .tag {
     padding: 4px 10px;
     border-radius: 6px;
-    background: #ececec;
+    background: var(--kido-neutral-bg);
     font-size: 13px;
 }
 
 .sku {
-    background: #e6f1ff;
+    background: var(--kido-blue-tint);
 }
 
 .sku-red {
-    background: #ffe1e1;
+    background: var(--kido-danger-bg);
 }
 
 .brand {
-    background: #dff4ff;
+    background: var(--kido-blue-tint);
 }
 
 .pd-section-title {
@@ -48,14 +48,14 @@
 .variant {
     padding: 8px 16px;
     border-radius: 8px;
-    border: 1px solid #ccc;
-    background: #fff;
+    border: 1px solid var(--kido-control-line);
+    background: var(--kido-card);
 }
 
 .variant.active {
-    background: #1d8fff;
-    color: #fff;
-    border-color: #1d8fff;
+    background: var(--kido-primary);
+    color: var(--kido-card);
+    border-color: var(--kido-primary);
 }
 
 .pd-banner-wrapper {
@@ -68,8 +68,8 @@
 }
 
 .pd-attributes-box {
-    background: #fff;
-    border: 1px solid #eee;
+    background: var(--kido-card);
+    border: 1px solid var(--kido-line);
     padding: 16px;
     border-radius: 10px;
     margin-top: 20px;
@@ -83,7 +83,7 @@
 
 .attr {
     padding: 6px 12px;
-    background: #f3f3f3;
+    background: var(--kido-neutral-bg);
     border-radius: 8px;
 }
 
@@ -101,14 +101,14 @@
 }
 
 .pd-price-main {
-    color: #d40000;
+    color: var(--kido-danger);
     font-size: 28px;
     font-weight: 800;
 }
 
 .pd-price-old {
     text-decoration: line-through;
-    color: #777;
+    color: var(--kido-muted);
     font-size: 16px;
 }
 
@@ -120,13 +120,13 @@
 }
 
 .pd-badge.red {
-    background: #ffe1e1;
-    color: #c40000;
+    background: var(--kido-danger-bg);
+    color: var(--kido-danger);
 }
 
 .pd-badge.green {
-    background: #d9ffd9;
-    color: #008000;
+    background: var(--kido-success-bg);
+    color: var(--kido-success);
 }
 
 .pd-buy-row {
@@ -146,7 +146,7 @@
     width: 30px;
     height: 30px;
     border-radius: 6px;
-    border: 1px solid #ccc;
+    border: 1px solid var(--kido-control-line);
 }
 
 .qty-box div {
@@ -156,17 +156,17 @@
 }
 
 .btn-addcart {
-    background: #ff6262;
+    background: var(--kido-danger);
     padding: 10px 16px;
-    color: #fff;
+    color: var(--kido-card);
     border-radius: 8px;
     border: none;
 }
 
 .btn-buy {
-    background: #1d8fff;
+    background: var(--kido-primary);
     padding: 10px 16px;
-    color: #fff;
+    color: var(--kido-card);
     border-radius: 8px;
     border: none;
 }
@@ -179,5 +179,5 @@
 
 .service {
     font-size: 14px;
-    color: #555;
+    color: var(--kido-muted);
 }

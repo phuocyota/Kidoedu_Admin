@@ -123,7 +123,7 @@ export default function ProductDropdown({ onChange }) {
             {showPopup && selectedProduct && (
                 <div
                     className="position-fixed top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center"
-                    style={{ background: "rgba(0,0,0,0.4)" }}
+                    style={{ background: "var(--kido-backdrop)" }}
                 >
                     <div className="bg-white p-3 rounded shadow" style={{ width: 450 }}>
                         <h5>Chọn option</h5>

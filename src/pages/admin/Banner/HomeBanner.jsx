@@ -269,7 +269,7 @@ export default function HomeBanner() {
             <div className="container mt-2">
                 <div className="d-flex gap-2">
                     <div className="sidebar" style={{ minWidth: 270 }}>
-                        <div className="bg-danger text-white fw-bold d-flex align-items-center px-3 py-2">
+                        <div className="bg-primary text-white fw-bold d-flex align-items-center px-3 py-2">
                             <Menu size={20} className="me-2" /> MENU
                         </div>
                     </div>

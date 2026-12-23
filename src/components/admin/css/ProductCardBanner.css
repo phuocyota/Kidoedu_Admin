@@ -1,9 +1,9 @@
 .product-card {
     width: 260px;
-    background: #fff;
+    background: var(--kido-card);
     border-radius: 18px;
     padding: 14px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 20px rgba(var(--kido-text-rgb), 0.08);
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -17,7 +17,7 @@
     width: 100%;
     height: 160px;
     object-fit: cover;
-    background: #f3f3f3;
+    background: var(--kido-neutral-bg);
     border-radius: 12px;
 }
 
@@ -50,14 +50,14 @@
 
 .product-desc {
     font-size: 13px;
-    color: #666;
+    color: var(--kido-muted);
     line-height: 1.3;
 }
 
 .product-price {
     font-size: 16px;
     font-weight: bold;
-    color: #d40000;
+    color: var(--kido-danger);
 }
 
 /* Tags */
@@ -71,19 +71,19 @@
     font-size: 12px;
     border-radius: 6px;
     font-weight: 600;
-    color: #000;
+    color: var(--kido-text);
 }
 
 .t1 {
-    background: #d5f5d5;
+    background: var(--kido-success-bg);
 }
 
 .t2 {
-    background: #fff4c2;
+    background: var(--kido-warning-bg);
 }
 
 .t3 {
-    background: #d8f3ff;
+    background: var(--kido-blue-tint);
 }
 
 /* Buttons */
@@ -95,20 +95,20 @@
 
 .btn-add {
     flex: 1;
-    background: #ff8b8b;
+    background: var(--kido-danger);
     border: none;
     border-radius: 8px;
     padding: 8px;
-    color: white;
+    color: var(--kido-card);
     font-weight: bold;
 }
 
 .btn-buy {
     flex: 1;
-    background: #1d8fff;
+    background: var(--kido-primary);
     border: none;
     border-radius: 8px;
     padding: 8px;
-    color: white;
+    color: var(--kido-card);
     font-weight: bold;
 }

@@ -268,14 +268,14 @@ export default function Category({ onChange, onChanged }) {
       {/* CSS – SCROLLBAR + SKELETON */}
       <style>{`
         .card-body::-webkit-scrollbar { width: 8px; }
-        .card-body::-webkit-scrollbar-thumb { background:#e6e6e6; border-radius: 8px; }
+        .card-body::-webkit-scrollbar-thumb { background:var(--kido-line); border-radius: 8px; }
 
         .skeleton-row {
           background: var(--bs-body-bg);
-          border: 1px solid #eee;
+          border: 1px solid var(--kido-line);
         }
         .skeleton-line, .skeleton-pill {
-          background: #f1f3f5;
+          background: var(--kido-neutral-bg);
           position: relative;
           overflow: hidden;
         }

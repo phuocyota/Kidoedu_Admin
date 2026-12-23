@@ -1,10 +1,11 @@
+import { brandColor } from '../../../layouts/admin/brandColors';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Chart from 'react-apexcharts';
 import { AlertTriangle, ArrowRight, CircleCheck, Info } from 'lucide-react';
 import { EmptyState } from '../../../components/admin/AdminUI';
 
-const palette = ['#653fe1', '#8b6cf0', '#b3a0f7', '#d6cbfb', '#64748b', '#94a3b8'];
+const palette = ['primary', 'accent', 'success', 'danger', 'muted', 'warning'].map(brandColor);
 const number = (value) => value === null || value === undefined ? '—'
     : Number(value).toLocaleString('vi-VN', { maximumFractionDigits: 2 });
 const money = (value) => value === null || value === undefined ? '—'
@@ -13,9 +14,9 @@ const compactMoney = (value) => `${Number(value).toLocaleString('vi-VN', { notat
 const date = (value) => value ? String(value).slice(0, 10).split('-').reverse().join('/') : '—';
 const shortDate = (value) => String(value).slice(5, 10).split('-').reverse().join('/');
 const baseChart = {
-    chart: { toolbar: { show: false }, zoom: { enabled: false }, animations: { enabled: false }, fontFamily: 'inherit' },
+    chart: { foreColor: brandColor('muted'), toolbar: { show: false }, zoom: { enabled: false }, animations: { enabled: false }, fontFamily: 'inherit' },
     dataLabels: { enabled: false },
-    grid: { borderColor: '#eceef5', strokeDashArray: 4 },
+    grid: { borderColor: brandColor('line'), strokeDashArray: 4 },
     legend: { position: 'bottom', horizontalAlign: 'left' },
 };
 
@@ -102,7 +103,9 @@ export default function WarehouseOverviewDashboard({ data }) {
                 action={<UnitSelect label="Đơn vị biến động" units={units} value={unit} onChange={setUnitChoice} />}>
                 {data.movementTrend.length ? <Chart type="bar" height={260} options={{
                     ...baseChart,
-                    colors: ['#653fe1', '#94a3b8'],
+                    colors: palette.slice(0, 2),
+                    stroke: { width: 1, colors: [brandColor('sidebar'), brandColor('warning')] },
+                    fill: { opacity: 1 },
                     plotOptions: { bar: { borderRadius: 3, columnWidth: '70%' } },
                     xaxis: { categories: movement.map((row) => shortDate(row.day)), tickAmount: 10 },
                     yaxis: { labels: { formatter: (value) => number(Math.round(value)) } },
@@ -136,7 +139,7 @@ export default function WarehouseOverviewDashboard({ data }) {
                 description="Tái dựng số dư cuối ngày từ chứng từ kho, định giá bằng giá nhập gần nhất. Đây là ước tính, chưa phải giá trị sổ sách.">
                 {values.some((value) => value !== null) ? <Chart type="area" height={240} options={{
                     ...baseChart,
-                    colors: ['#653fe1'],
+                    colors: [palette[0]],
                     stroke: { curve: 'smooth', width: 2 },
                     fill: { type: 'gradient', gradient: { opacityFrom: 0.35, opacityTo: 0.05 } },
                     xaxis: { categories: data.valueHistory.map((row) => shortDate(row.day)), tickAmount: 8 },
@@ -154,6 +157,8 @@ export default function WarehouseOverviewDashboard({ data }) {
                     <Chart type="donut" height={200} options={{
                         ...baseChart,
                         colors: palette,
+                        stroke: { width: 1, colors: [brandColor('text')] },
+                        fill: { opacity: 1 },
                         labels: data.categoryShare.map((row) => row.name),
                         legend: { show: false },
                         tooltip: { y: { formatter: money } },
@@ -173,7 +178,7 @@ export default function WarehouseOverviewDashboard({ data }) {
                 action={<UnitSelect label="Đơn vị xuất bán" units={outgoingUnits} value={outgoingUnit} onChange={setOutgoingChoice} />}>
                 {outgoing.length ? <Chart type="bar" height={Math.max(180, outgoing.length * 34 + 40)} options={{
                     ...baseChart,
-                    colors: ['#8b6cf0'],
+                    colors: [palette[0]],
                     plotOptions: { bar: { horizontal: true, borderRadius: 3, barHeight: '60%' } },
                     xaxis: { categories: outgoing.map((row) => row.name), labels: { formatter: (value) => number(value) } },
                     yaxis: { labels: { maxWidth: 170 } },
