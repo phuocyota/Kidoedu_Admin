@@ -36,6 +36,7 @@ export const inventoryApi = {
     searchBatches: (q, signal) => client.get('/inventory-batches/search', { params: { q }, signal }),
     batchTrace: (id, signal) => client.get(`/inventory-batches/${encodeURIComponent(id)}/trace`, { signal }),
     setBatchStatus: (id, payload, key) => client.patch(`/inventory-batches/${encodeURIComponent(id)}/status`, payload, { headers: idempotencyHeaders(key) }),
+    shortages: (signal) => client.get('/orders/shortages', { signal }),
     orderTrace: (id, signal) => client.get(`/orders/${encodeURIComponent(id)}/trace`, { signal }),
     history: (variantId, warehouseId, signal) => client.get('/inventory-transactions', { params: { variantId, warehouseId }, signal }),
 };

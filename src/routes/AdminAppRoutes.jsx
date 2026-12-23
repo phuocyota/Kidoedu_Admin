@@ -28,6 +28,7 @@ import InventoryEntry from "../pages/admin/Inventory/InventoryEntry";
 import { InventoryDocumentDetail } from "../pages/admin/Inventory/InventoryDocuments";
 import { InventoryStocktakes, InventoryStocktakeDetail, CreateInventoryStocktake } from "../pages/admin/Inventory/InventoryStocktakes";
 import InventoryTrace from "../pages/admin/Inventory/InventoryTrace";
+import InventoryShortages from "../pages/admin/Inventory/InventoryShortages";
 import SupplierManagement from "../pages/admin/Inventory/SupplierManagement";
 import { useLegacyInventory } from "../pages/admin/Inventory/InventoryPlatform";
 import { inventoryEntries, inventoryPermissions } from "../constants/inventoryNavigation";
@@ -150,6 +151,9 @@ export default function AppRoutes() {
                     <CreateInventoryStocktake />
                 </PrivateRoute>} />
                 <Route path=":id" element={<InventoryStocktakeDetail />} />
+            </Route>
+            <Route path="/inventory/shortages" element={<InventoryLayout title="Hàng cần nhập" />}>
+                <Route index element={<InventoryShortages />} />
             </Route>
             <Route path="/inventory/suppliers" element={<InventoryLayout title="Nhà cung cấp" />}>
                 <Route index element={<SupplierManagement />} />
