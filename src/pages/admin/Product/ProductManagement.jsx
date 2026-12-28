@@ -1,3 +1,4 @@
+import axios from "axios";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import FormCreate from "./FormCreate";
 import api from "../../../utils/axiosClient";
@@ -9,6 +10,16 @@ import { hasPermission } from "../../../utils/permission";
 import { getAuthInfo } from "../../../utils/getAuthInfo";
 import { Link, useSearchParams } from "react-router-dom";
 const PLACEHOLDER_IMG = "https://placehold.co/120x120?text=No+Image";
+
+function categoryOptions(categories, indent = "") {
+    return categories.flatMap((c) => [
+        {
+            id: c.category_id ?? c.categoryId ?? c.id,
+            label: indent + (c.categoryName ?? c.name ?? "").trim(),
+        },
+        ...categoryOptions(c.children ?? [], indent + "\u00a0\u00a0\u00a0\u00a0"),
+    ]);
+}
 
 export default function ProductManagement() {
     const [products, setProducts] = useState([]);
@@ -28,6 +39,7 @@ export default function ProductManagement() {
     const [err, setErr] = useState("");
     const [revision, setRevision] = useState(0);
     const [notice, setNotice] = useState("");
+    const [categories, setCategories] = useState([]);
     const [selectedCatId, setSelectedCatId] = useState(
         catFromUrl ? Number(catFromUrl) : null
     );
@@ -40,6 +52,20 @@ export default function ProductManagement() {
         fromDate: "",
         toDate: "",
     });
+
+    useEffect(() => {
+        const controller = new AbortController();
+        axios.get(`${process.env.REACT_APP_API_URL}/categories`, { signal: controller.signal })
+            .then(({ data }) => {
+                const roots = (data?.data ?? data ?? []).filter((c) => c.parent == null);
+                setCategories(categoryOptions(roots));
+            })
+            .catch(() => {
+                if (!controller.signal.aborted) setCategories(null);
+            });
+        return () => controller.abort();
+    }, []);
+
     const fetchProducts = useCallback(
         async (signal) => {
             setLoading(true);
@@ -212,6 +238,7 @@ export default function ProductManagement() {
                             className="btn btn-outline-secondary"
                             onClick={() => {
                                 setQ("");
+                                setSelectedCatId(null);
                                 setFilters({
                                     status: "",
                                     minPrice: "",
@@ -228,8 +255,27 @@ export default function ProductManagement() {
                     </div>
                     <div className="row g-2 mt-2 mb-2" onChange={() => setPage(1)}>
 
+                        {/* Danh mục */}
+                        <div className="col-md-3 col-xxl-2">
+                            <select
+                                className="form-select"
+                                aria-label="Danh mục"
+                                value={selectedCatId ?? ""}
+                                onChange={(e) => setSelectedCatId(e.target.value ? Number(e.target.value) : null)}
+                            >
+                                <option value="">Tất cả danh mục</option>
+                                {selectedCatId != null && !categories?.some((c) => Number(c.id) === selectedCatId) && (
+                                    <option value={selectedCatId}>Danh mục #{selectedCatId}</option>
+                                )}
+                                {categories?.map((c) => (
+                                    <option key={c.id} value={c.id}>{c.label}</option>
+                                ))}
+                            </select>
+                            {categories === null && <small className="text-danger">Không tải được danh mục.</small>}
+                        </div>
+
                         {/* Status */}
-                        <div className="col-md-2">
+                        <div className="col-md-3 col-xxl-2">
                             <select
                                 className="form-select"
                                 value={filters.status}
@@ -246,7 +292,7 @@ export default function ProductManagement() {
                         </div>
 
                         {/* Giá từ */}
-                        <div className="col-md-2">
+                        <div className="col-md-3 col-xxl-1">
                             <input
                                 type="number"
                                 className="form-control"
@@ -259,7 +305,7 @@ export default function ProductManagement() {
                         </div>
 
                         {/* Giá đến */}
-                        <div className="col-md-2">
+                        <div className="col-md-3 col-xxl-1">
                             <input
                                 type="number"
                                 className="form-control"
@@ -272,7 +318,7 @@ export default function ProductManagement() {
                         </div>
 
                         {/* Người tạo */}
-                        <div className="col-md-2">
+                        <div className="col-md-4 col-xxl-2">
                             <input
                                 type="text"
                                 className="form-control"
@@ -285,7 +331,7 @@ export default function ProductManagement() {
                         </div>
 
                         {/* Từ ngày */}
-                        <div className="col-md-2">
+                        <div className="col-md-4 col-xxl-2">
                             <input
                                 type="date"
                                 className="form-control"
@@ -297,7 +343,7 @@ export default function ProductManagement() {
                         </div>
 
                         {/* Đến ngày */}
-                        <div className="col-md-2">
+                        <div className="col-md-4 col-xxl-2">
                             <input
                                 type="date"
                                 className="form-control"
