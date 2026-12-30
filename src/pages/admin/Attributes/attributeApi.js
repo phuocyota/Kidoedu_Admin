@@ -5,6 +5,7 @@ const list = (path, params, signal) => api.get(path, { params, signal }).then(un
 const attributes = '/attributes';
 const options = (id) => `${attributes}/${id}/options`;
 const tags = '/tags';
+const brands = '/brands';
 
 export const attributeApi = {
     list: (params, signal) => list(attributes, params, signal),
@@ -24,6 +25,13 @@ export const tagApi = {
     remove: (id) => api.delete(`${tags}/${id}`).then(unwrap),
     merge: (id, targetId) => api.post(`${tags}/${id}/merge`, { targetId }).then(unwrap),
     split: (id, names) => api.post(`${tags}/${id}/split`, { names }).then(unwrap),
+};
+
+export const brandApi = {
+    list: (signal) => list(brands, { status: 'all' }, signal),
+    create: (name) => api.post(brands, { name }).then(unwrap),
+    update: (id, data) => api.patch(`${brands}/${id}`, data).then(unwrap),
+    remove: (id) => api.delete(`${brands}/${id}`).then(unwrap),
 };
 
 export const errorMessage = (error, fallback) => {

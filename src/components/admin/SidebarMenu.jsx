@@ -16,7 +16,7 @@ const sections = [
         { path: '/orders', icon: ShoppingBag, label: 'Đơn hàng', permission: 'order.read' },
         { path: '/customers', icon: UserRound, label: 'Khách hàng', permission: 'user.read', matchNested: true },
         { path: '/products', icon: Package, label: 'Sản phẩm', permission: 'product.read' },
-        { path: '/attributes', icon: Tags, label: 'Thuộc tính & Tag' },
+        { path: '/attributes', icon: Tags, label: 'Thuộc tính, Tag & Thương hiệu' },
         { path: '/inventory', label: 'Kho', permission: 'inventory.read', group: true },
         { path: '/inventory/suppliers', icon: Truck, label: 'Nhà cung cấp', permission: 'inventory.read', matchNested: true },
         { path: '/payments', icon: CreditCard, label: 'Thanh toán', permission: 'shipping.payment.read' },

@@ -58,7 +58,7 @@ export default function AppRoutes() {
             </Route>
             <Route path="/attributes" element={
                 <PrivateRoute allowedRoles={['ADMIN']}>
-                    <AdminLayout title="Thuộc tính & Tag" />
+                    <AdminLayout title="Thuộc tính, Tag & Thương hiệu" />
                 </PrivateRoute>
             }>
                 <Route index element={<AttributesPage />} />
