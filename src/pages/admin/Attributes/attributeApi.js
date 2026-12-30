@@ -31,6 +31,12 @@ export const brandApi = {
     list: (signal) => list(brands, { status: 'all' }, signal),
     create: (name) => api.post(brands, { name }).then(unwrap),
     update: (id, data) => api.patch(`${brands}/${id}`, data).then(unwrap),
+    uploadLogo: (id, file) => {
+        const data = new FormData();
+        data.append('logo', file);
+        return api.post(`${brands}/${id}/logo`, data).then(unwrap);
+    },
+    removeLogo: (id) => api.delete(`${brands}/${id}/logo`).then(unwrap),
     remove: (id) => api.delete(`${brands}/${id}`).then(unwrap),
 };
 
