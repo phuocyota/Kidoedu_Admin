@@ -11,6 +11,8 @@ import OrderManagement from "../pages/admin/Order/OrderManagement";
 import CustomerList from "../pages/admin/Customer/CustomerList";
 import CustomerDetail from "../pages/admin/Customer/CustomerDetail";
 import Payment from "../pages/admin/Payment";
+import CashFlowReport from "../pages/admin/Finance/CashFlowReport";
+import BehaviorReport from "../pages/admin/BehaviorReport";
 import ReportsAnalytics from "../pages/admin/ReportsAnalytics";
 import UserManagementPage from "../pages/admin/RolePermission/UserManagement";
 import SystemSettings from "../pages/admin/SystemSettings/SystemSettings";
@@ -90,7 +92,14 @@ export default function AppRoutes() {
                 <Route index element={<CouponManagement />} />
             </Route>
             <Route path="/reports" element={<AdminLayout title="Báo cáo" />}>
-                <Route index element={<ReportsAnalytics />} />
+                <Route element={<ReportsAnalytics />}>
+                    <Route index element={<CashFlowReport />} />
+                    <Route path="behavior" element={
+                        <PrivateRoute requiredPermissions={['report.read']}>
+                            <BehaviorReport />
+                        </PrivateRoute>
+                    } />
+                </Route>
             </Route>
             <Route path="/payments" element={<AdminLayout title="Thanh toán" />}>
                 <Route index element={<Payment />} />
