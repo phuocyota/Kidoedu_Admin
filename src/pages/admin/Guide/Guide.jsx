@@ -130,6 +130,7 @@ const SECTIONS = [
         summary: 'Soạn các bước hội thoại tự động của chatbot trên website.',
         steps: [
             'Chọn một bước trong "Các bước trong kịch bản", sửa "Nội dung bot" rồi bấm "Lưu nội dung".',
+            'Chọn bước muốn khách thấy khi mở chatbot rồi bấm "Đặt làm tin nhắn đầu tiên".',
             'Thêm "Lựa chọn trả lời" và chọn bước tiếp theo ở ô "Điều hướng".',
             'Bấm "Thêm bước" để tạo bước mới; xem kết quả ở "Xem trước chatbot".',
         ],

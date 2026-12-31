@@ -1,11 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
-import axios from "axios";
+import api from "../../../utils/axiosClient";
 import "bootstrap/dist/css/bootstrap.min.css";
-
-/* ================== API ================== */
-const api = axios.create({
-    baseURL: `${process.env.REACT_APP_API_URL}/chatbot`,
-});
 
 /* ================== MAIN COMPONENT ================== */
 export default function ChatbotScriptManager() {
@@ -28,7 +23,7 @@ export default function ChatbotScriptManager() {
         setLoading(true);
         setError("");
         try {
-        const res = await api.get("/nodes");
+        const res = await api.get("/chatbot/nodes");
 
         const mapped = {};
         let startKey = null;
@@ -84,10 +79,22 @@ export default function ChatbotScriptManager() {
 
     const updateNode = (updated) => {
         return runMutation(async () => {
-            await api.put(`/nodes/${updated.id}`, { content: updated.text });
+            await api.put(`/chatbot/nodes/${updated.id}`, { content: updated.text });
             updateLocalNode(updated);
             setNotice("Đã lưu nội dung.");
         }, "Không lưu được nội dung.");
+    };
+
+    const setStartNode = (node) => {
+        return runMutation(async () => {
+            await api.put(`/chatbot/nodes/${node.id}`, { isStart: true });
+            setScript((prev) => Object.fromEntries(
+                Object.entries(prev).map(([key, step]) => [key, { ...step, isStart: key === node.key }])
+            ));
+            setPreviewKey(node.key);
+            setPreviewVersion((version) => version + 1);
+            setNotice(`Đã đặt bước “${node.key}” làm tin nhắn đầu tiên.`);
+        }, "Không đặt được tin nhắn đầu tiên.");
     };
 
     const addNode = (event) => {
@@ -99,7 +106,7 @@ export default function ChatbotScriptManager() {
         }
 
         return runMutation(async () => {
-        const res = await api.post("/nodes", {
+        const res = await api.post("/chatbot/nodes", {
             key,
             content: "",
         });
@@ -110,6 +117,7 @@ export default function ChatbotScriptManager() {
                 id: res.data.id,
                 key,
                 text: "",
+                isStart: false,
                 options: [],
             },
         }));
@@ -122,10 +130,13 @@ export default function ChatbotScriptManager() {
     };
 
     const deleteNode = (key) => {
-        if (!window.confirm(`Xóa bước “${key}”?`)) return;
+        const warning = script[key].isStart
+            ? "\nChatbot sẽ trống cho đến khi bạn chọn tin nhắn đầu tiên khác."
+            : "";
+        if (!window.confirm(`Xóa bước “${key}”?${warning}`)) return;
 
         return runMutation(async () => {
-        await api.delete(`/nodes/${script[key].id}`);
+        await api.delete(`/chatbot/nodes/${script[key].id}`);
 
         const nextKey = Object.keys(script).find((candidate) => candidate !== key) || null;
         setScript((prev) => {
@@ -150,6 +161,11 @@ export default function ChatbotScriptManager() {
         <div className="container-fluid py-3">
             {notice && <p className="alert alert-success" role="status">{notice}</p>}
             {error && <p className="alert alert-danger" role="alert">{error}</p>}
+            {nodes.length > 0 && !nodes.some((node) => node.isStart) && (
+                <p className="alert alert-warning" role="alert">
+                    Khách mở chatbot sẽ không thấy gì. Hãy chọn một bước rồi bấm “Đặt làm tin nhắn đầu tiên”.
+                </p>
+            )}
             <div className="row g-3">
                 {/* ================= SIDEBAR ================= */}
                 <div className="col-12 col-xl-3">
@@ -165,7 +181,7 @@ export default function ChatbotScriptManager() {
                                     onClick={() => setActiveKey(n.key)}
                                     style={{ cursor: "pointer" }}
                                 >
-                                    {n.key}{n.isStart ? " · Bắt đầu" : ""}
+                                    {n.key}{n.isStart ? " · Tin nhắn đầu tiên" : ""}
                                 </button></li>
                             ))}
                         </ul>
@@ -186,6 +202,7 @@ export default function ChatbotScriptManager() {
                             node={activeNode}
                             allKeys={Object.keys(script)}
                             onSave={updateNode}
+                            onSetStart={setStartNode}
                             onChange={updateLocalNode}
                             runMutation={runMutation}
                             busy={busy}
@@ -212,7 +229,7 @@ export default function ChatbotScriptManager() {
 }
 
 /* ================== NODE EDITOR ================== */
-function NodeEditor({ node, allKeys, onChange, onDelete, onSave, runMutation, busy }) {
+function NodeEditor({ node, allKeys, onChange, onDelete, onSave, onSetStart, runMutation, busy }) {
     const [draft, setDraft] = useState(node.text);
     const updateOption = (index, field, value) => runMutation(async () => {
         const opt = node.options[index];
@@ -222,7 +239,7 @@ function NodeEditor({ node, allKeys, onChange, onDelete, onSave, runMutation, bu
             i === index ? { ...o, [field]: value } : o
         );
 
-        await api.put(`/options/${opt.id}`, {
+        await api.put(`/chatbot/options/${opt.id}`, {
             label: field === "label" ? value : opt.label,
             nextNodeKey: field === "next" ? value : opt.next,
         });
@@ -230,7 +247,7 @@ function NodeEditor({ node, allKeys, onChange, onDelete, onSave, runMutation, bu
     }, "Không lưu được lựa chọn.");
 
     const addOption = () => runMutation(async () => {
-        const res = await api.post("/options", {
+        const res = await api.post("/chatbot/options", {
             nodeId: node.id,
             label: "Option mới",
             nextNodeKey: "",
@@ -252,7 +269,7 @@ function NodeEditor({ node, allKeys, onChange, onDelete, onSave, runMutation, bu
 
     const removeOption = (i) => runMutation(async () => {
         const opt = node.options[i];
-        await api.delete(`/options/${opt.id}`);
+        await api.delete(`/chatbot/options/${opt.id}`);
 
         onChange({
             ...node,
@@ -276,6 +293,12 @@ function NodeEditor({ node, allKeys, onChange, onDelete, onSave, runMutation, bu
             <div className="mb-2">
                 <label className="form-label">Key</label>
                 <input className="form-control" value={node.key} disabled />
+                {node.isStart ? (
+                    <span className="badge bg-success mt-2">Tin nhắn đầu tiên</span>
+                ) : (
+                    <button type="button" className="btn btn-sm btn-outline-primary mt-2" disabled={busy}
+                        onClick={() => onSetStart(node)}>Đặt làm tin nhắn đầu tiên</button>
+                )}
             </div>
 
             <div className="mb-3">
