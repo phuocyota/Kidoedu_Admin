@@ -1,0 +1,49 @@
+.rich-text-editor .ql-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 6px;
+}
+
+.rich-text-editor .ql-picker.ql-expanded {
+  z-index: 10;
+}
+
+.rich-text-editor .ql-editor {
+  max-height: 300px;
+  overflow: auto;
+}
+
+.rich-text-editor .ql-snow .ql-picker.ql-size :is(.ql-picker-label, .ql-picker-item)::before {
+  content: "Cỡ chữ";
+}
+
+.rich-text-editor .ql-snow .ql-picker.ql-size :is(.ql-picker-label, .ql-picker-item)[data-value]::before {
+  content: attr(data-value);
+}
+
+.rich-text-editor .table-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  font-size: 13px;
+}
+
+.rich-text-editor .ql-toolbar .table-tools button,
+.rich-text-editor .table-tools input {
+  width: auto;
+  height: auto;
+  padding: 3px 6px;
+  border: 1px solid #adb5bd;
+  border-radius: 4px;
+}
+
+.rich-text-editor .table-tools input {
+  width: 4rem;
+}
+
+.rich-text-editor .ql-editor td {
+  border: 1px solid #6c757d;
+}
